@@ -1,4 +1,4 @@
-version = 1
+version = 2
 
 cloudstream {
     description = "arabseed_abdo provider for CloudStream (myseed.tv / ArabSeed)"
