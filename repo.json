@@ -1,0 +1,8 @@
+{
+    "description": "CloudStream extensions: egybesttv_abdo, cimanowtv_abdo, egydead_abdo, mycima_abdo, qfilm_abdo, egybest_2_abdo, vidbox_abdo",
+    "manifestVersion": 1,
+    "name": "Abdo CloudStream Extensions",
+    "pluginLists": [
+        "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/plugins.json"
+    ]
+}

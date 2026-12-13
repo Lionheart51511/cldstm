@@ -1,0 +1,29 @@
+# Abdo CloudStream Extensions
+
+إضافات CloudStream مكتوبة بـKotlin:
+
+| الإضافة | الموقع | الحالة على جهاز المستخدم |
+|---|---|---|
+| egybesttv_abdo | egybesttv.net | نسخة 3 (جودات منفصلة + إعادة تسمية) — بانتظار تجربة المستخدم على الجهاز |
+| cimanowtv_abdo | cimanow.cc | نسخة 8 (إعادة تسمية + جودات منفصلة) — تصفح فقط، التشغيل محجوب ببوابة الموقع |
+| egydead_abdo | egydeead.net | نسخة 12 (جودات منفصلة) — بانتظار تجربة المستخدم على الجهاز |
+| mycima_abdo | vid.mycima.cc | نسخة 2 (جودات منفصلة) — بانتظار تجربة المستخدم على الجهاز |
+| qfilm_abdo | a.qfilm.tv | نسخة 2 (جودات منفصلة + مصادر تحميل) — بانتظار تجربة المستخدم على الجهاز |
+| egybest_2_abdo | egybeest.com | نسخة 2 (جودات منفصلة + مصادر تحميل) — بانتظار تجربة المستخدم على الجهاز |
+| vidbox_abdo | vidbox.cx | نسخة 1 (بحث بالإنجليزية فقط) — بانتظار تجربة المستخدم على الجهاز |
+
+## البناء
+```bash
+./gradlew make makePluginsJson
+```
+الناتج: ملف `.cs3` في `build/` لكل موديول، و`build/plugins.json` في الروت.
+
+## النشر على GitHub
+ارفع المشروع على ريبو GitHub، والـworkflow في `.github/workflows/build.yml` هيبني الإضافات السبع عند كل push وينشر ملفات `.cs3` و`plugins.json` و`repo.json` على برانش `builds`. بعدها ضيف الرابط التالي في CloudStream (Settings ← Extensions ← Add repository):
+
+```
+https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/repo.json
+```
+
+## التثبيت المحلي
+انقل ملف `.cs3` إلى `Internal storage/Cloudstream3/plugins` (لاحظ رقم 3)، وفعّل All files access لـCloudStream، وأعد فتح التطبيق. لو الدومين محجوب (خطأ `0.0.0.0:443`) غيّر Private DNS إلى `dns.google`.
