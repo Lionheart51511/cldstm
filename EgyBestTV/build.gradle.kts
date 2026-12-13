@@ -1,5 +1,5 @@
 // Integer version: bump this on every release so CloudStream offers the update.
-version = 3
+version = 4
 
 cloudstream {
     description = "egybesttv_abdo provider for CloudStream (egybesttv.net)"
