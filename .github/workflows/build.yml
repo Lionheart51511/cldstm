@@ -1,0 +1,85 @@
+name: Build
+
+concurrency:
+  group: "build"
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths-ignore:
+      - "*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 platform
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle 8.12
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.12"
+
+      - name: Build plugins (.cs3 + plugins.json)
+        run: |
+          gradle make makePluginsJson --stacktrace
+          ls -lh */build/*.cs3 build/plugins.json
+
+      - name: Upload .cs3 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudstream-extensions-cs3
+          path: |
+            */build/*.cs3
+            build/plugins.json
+          if-no-files-found: error
+
+      - name: Publish to builds branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          OUT="$(mktemp -d)"
+          cp */build/*.cs3 "$OUT/"
+          cp build/plugins.json "$OUT/"
+          cat > "$OUT/repo.json" <<EOF
+          {
+            "name": "Abdo CloudStream Extensions",
+            "description": "CloudStream extensions: egybesttv_abdo, cimanowtv_abdo, egydead_abdo, mycima_abdo, qfilm_abdo, egybest_2_abdo, vidbox_abdo",
+            "manifestVersion": 1,
+            "pluginLists": [
+              "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/builds/plugins.json"
+            ]
+          }
+          EOF
+          cd "$OUT"
+          git init -b builds
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add .
+          git commit -m "Build ${GITHUB_SHA}"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" builds
+          echo "Add this repository in CloudStream:"
+          echo "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/builds/repo.json"
