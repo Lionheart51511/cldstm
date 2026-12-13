@@ -354,34 +354,37 @@ class EgyDeadProvider : MainAPI() {
         }
 
         val seen = linkedSetOf<String>()
+        val gate = QualityGate()
         for ((embed, serverName) in embeds) {
             val lower = embed.lowercase()
             val label = serverName.ifBlank { shortHost(embed) }
             when {
                 lower.contains(".m3u8") || lower.contains(".mp4") -> {
-                    if (emitStream(label, embed, watchUrl, callback, seen) > 0) {
+                    if (emitStream(label, embed, watchUrl, callback, seen, gate) > 0) {
                         found = true
                     }
                 }
                 else -> {
                     // Scrape first: some built-in extractors claim these
                     // hosts but emit unplayable links.
-                    if (scrapeEmbed(embed, watchUrl, label, callback, seen)) {
+                    if (scrapeEmbed(embed, watchUrl, label, callback, seen, gate)) {
                         found = true
                     } else {
                         val collected = mutableListOf<ExtractorLink>()
-                        val ok = runCatching {
+                        runCatching {
                             loadExtractor(embed, enc(watchUrl), subtitleCallback) {
                                 collected += it
                             }
-                        }.getOrDefault(false)
-                        if (expandLinks(label, collected, watchUrl, callback, seen) > 0 || ok) {
+                        }
+                        if (expandLinks(label, collected, watchUrl, callback, seen, gate) > 0) {
                             found = true
                         }
                     }
                 }
             }
         }
+        // Only if no server produced a 360/480/720 link: one fallback.
+        if (gate.flushFallback(callback)) found = true
         return found
     }
 
@@ -393,7 +396,8 @@ class EgyDeadProvider : MainAPI() {
         referer: String,
         label: String,
         callback: (ExtractorLink) -> Unit,
-        seen: MutableSet<String>
+        seen: MutableSet<String>,
+        gate: QualityGate
     ): Boolean {
         val resp = runCatching { app.get(embed, referer = enc(referer)) }.getOrNull()
         if (resp == null) {
@@ -405,20 +409,19 @@ class EgyDeadProvider : MainAPI() {
             "code=${resp.code} len=${html.length} packed=${html.contains(".split('|')")}"
         val texts = mutableListOf(html)
         unpackPacked(html)?.let { texts += it }
-        var any = false
-        var streamCount = 0
+        // Collect this server's bucketed links so they can be emitted
+        // ordered 360, 480, 720 even across several scraped streams.
+        val collected = mutableListOf<ExtractorLink>()
         for (text in texts) {
             for (m in STREAM_URL_REGEX.findAll(text)) {
                 val url = m.value.replace("\\/", "/").trimEnd('\\', '"', '\'', ',', ')')
                 if (url in seen) continue
-                if (emitStream(label, url, embed, callback, seen) > 0) {
-                    any = true
-                    streamCount++
-                }
+                emitStream(label, url, embed, { collected += it }, seen, gate)
             }
         }
-        debugLog += "streams=$streamCount"
-        return any
+        collected.sortedBy { it.quality }.forEach(callback)
+        debugLog += "streams=${collected.size}"
+        return collected.isNotEmpty()
     }
 
 
@@ -427,11 +430,59 @@ class EgyDeadProvider : MainAPI() {
             .removePrefix("www.").substringBefore(".")
             .ifBlank { name }
 
+
     /**
-     * Emit a stream link. For HLS masters: original as "Auto" first
-     * (the previously working link), then one link per #EXT-X-STREAM-INF
-     * variant labeled with its height, highest first, max 6.
-     * Same implementation as qfilm_abdo / egybest_2_abdo v2.
+     * 360/480/720-only gate for one loadLinks call. Bucketed links are
+     * emitted immediately; anything unknown-quality or >760 is only
+     * buffered here as a single lowest fallback and flushed at the end
+     * if the whole title produced no bucketed link, so filtering alone
+     * never turns a working title into zero links.
+     */
+    private class QualityGate {
+        var bucketed = 0
+        val emittedBuckets = mutableSetOf<String>()
+        private var fallbackRank = Int.MAX_VALUE
+        private var fallbackLink: ExtractorLink? = null
+        val hasFallback: Boolean get() = fallbackLink != null
+
+        /** rank: actual height if known; unknown/Auto ranks as 761 so a
+         *  possibly-light unknown stream beats a known >760 one. */
+        fun offerFallback(rank: Int, link: ExtractorLink) {
+            if (fallbackLink == null || rank < fallbackRank) {
+                fallbackRank = rank
+                fallbackLink = link
+            }
+        }
+
+        fun flushFallback(callback: (ExtractorLink) -> Unit): Boolean {
+            val link = fallbackLink ?: return false
+            if (bucketed > 0) return false
+            callback(link)
+            return true
+        }
+    }
+
+    /** Actual height -> the only buckets we emit; null = drop/fallback. */
+    private fun bucketOf(height: Int): Int? = when {
+        height <= 0 -> null
+        height <= 420 -> 360
+        height <= 600 -> 480
+        height <= 760 -> 720
+        else -> null
+    }
+
+    private fun qualityFromText(text: String): Int =
+        Regex("""(\d{3,4})p""").find(text)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+
+    /**
+     * Emit a stream link under the 360/480/720-only rule.
+     * HLS master with parseable variants: no Auto; one link per bucket
+     * (exact/closest height wins), ordered 360, 480, 720, at most one
+     * per bucket per server label. Master with no parseable variants,
+     * all variants >760, a known >760 direct stream, or an
+     * unknown-quality stream: buffered in [gate] as fallback only.
+     * Returns the number of bucketed links emitted (fallback = 0, so
+     * callers still try the next server/extractor for a bucketed link).
      */
     private suspend fun emitStream(
         label: String,
@@ -439,6 +490,7 @@ class EgyDeadProvider : MainAPI() {
         referer: String,
         callback: (ExtractorLink) -> Unit,
         seen: MutableSet<String>,
+        gate: QualityGate,
         headers: Map<String, String> = emptyMap(),
         qualityHint: Int = 0,
         extractorData: String? = null,
@@ -449,88 +501,168 @@ class EgyDeadProvider : MainAPI() {
             if (k.equals("Referer", ignoreCase = true)) enc(v) else v
         }
         val isM3u8 = streamUrl.lowercase().contains(".m3u8")
-        callback(
+        val hint = if (qualityHint > 0) qualityHint else qualityFromText(streamUrl)
+
+        suspend fun buildLink(linkName: String, url: String, quality: Int): ExtractorLink =
             newExtractorLink(
-                name, "$label Auto", streamUrl,
-                if (isM3u8) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
+                name, linkName, url,
+                if (url.lowercase().contains(".m3u8")) {
+                    ExtractorLinkType.M3U8
+                } else {
+                    ExtractorLinkType.VIDEO
+                }
             ) {
                 this.referer = enc(referer)
-                if (qualityHint > 0) this.quality = qualityHint
+                if (quality > 0) this.quality = quality
                 if (safeHeaders.isNotEmpty()) this.headers = safeHeaders
                 this.extractorData = extractorData
                 if (audioTracks.isNotEmpty()) this.audioTracks = audioTracks
             }
-        )
-        if (!isM3u8) return 1
-        var emitted = 1
-        val playlist = runCatching {
-            app.get(streamUrl, referer = enc(referer), headers = safeHeaders).text
-        }.getOrNull() ?: return emitted
-        if (!playlist.contains("#EXT-X-STREAM-INF")) return emitted
-        val variants = mutableListOf<Pair<Int, String>>()
-        val lines = playlist.lines()
-        for (i in lines.indices) {
-            val line = lines[i].trim()
-            if (!line.startsWith("#EXT-X-STREAM-INF")) continue
-            val height = Regex("""RESOLUTION=\d+x(\d+)""").find(line)
-                ?.groupValues?.get(1)?.toIntOrNull() ?: continue
-            val uri = lines.drop(i + 1).firstOrNull {
-                it.isNotBlank() && !it.startsWith("#")
-            }?.trim() ?: continue
-            val resolved = runCatching {
-                java.net.URL(java.net.URL(streamUrl), uri).toString()
-            }.getOrNull() ?: continue
-            variants += height to resolved
-        }
-        for ((height, variantUrl) in variants
-            .distinctBy { it.second }
-            .sortedByDescending { it.first }
-            .take(6)
-        ) {
-            if (!seen.add(variantUrl)) continue
-            callback(
-                newExtractorLink(
-                    name, "$label ${height}p", variantUrl, ExtractorLinkType.M3U8
-                ) {
-                    this.referer = enc(referer)
-                    this.quality = height
-                    if (safeHeaders.isNotEmpty()) this.headers = safeHeaders
-                    this.extractorData = extractorData
-                    if (audioTracks.isNotEmpty()) this.audioTracks = audioTracks
+
+        if (isM3u8) {
+            val playlist = runCatching {
+                app.get(streamUrl, referer = enc(referer), headers = safeHeaders).text
+            }.getOrNull()
+            if (playlist != null && playlist.contains("#EXT-X-STREAM-INF")) {
+                val variants = mutableListOf<Pair<Int, String>>()
+                val lines = playlist.lines()
+                for (i in lines.indices) {
+                    val line = lines[i].trim()
+                    if (!line.startsWith("#EXT-X-STREAM-INF")) continue
+                    val uri = lines.drop(i + 1).firstOrNull {
+                        it.isNotBlank() && !it.startsWith("#")
+                    }?.trim() ?: continue
+                    val height = Regex("""RESOLUTION=\d+x(\d+)""").find(line)
+                        ?.groupValues?.get(1)?.toIntOrNull()
+                        ?: qualityFromText(uri).takeIf { it > 0 }
+                        ?: continue
+                    val resolved = runCatching {
+                        java.net.URL(java.net.URL(streamUrl), uri).toString()
+                    }.getOrNull() ?: continue
+                    variants += height to resolved
                 }
-            )
-            emitted++
+                val distinct = variants.distinctBy { it.second }
+                if (distinct.isNotEmpty()) {
+                    var emitted = 0
+                    val byBucket = distinct
+                        .mapNotNull { (height, url) ->
+                            bucketOf(height)?.let { bucket -> Triple(bucket, height, url) }
+                        }
+                        .groupBy { it.first }
+                    for (bucket in listOf(360, 480, 720)) {
+                        val group = byBucket[bucket] ?: continue
+                        // Exact height first, otherwise closest to the bucket.
+                        val chosen = group.minWithOrNull(
+                            compareBy<Triple<Int, Int, String>> {
+                                kotlin.math.abs(it.second - bucket)
+                            }.thenBy { it.second }
+                        ) ?: continue
+                        if (!gate.emittedBuckets.add("$label|$bucket")) continue
+                        if (!seen.add(chosen.third)) continue
+                        callback(buildLink("$label ${bucket}p", chosen.third, bucket))
+                        gate.bucketed++
+                        emitted++
+                    }
+                    if (emitted > 0) return emitted
+                    if (byBucket.isEmpty()) {
+                        // Every variant is >760: keep only the lowest as
+                        // a clearly labeled fallback.
+                        val lowest = distinct.minByOrNull { it.first }!!
+                        if (seen.add(lowest.second)) {
+                            gate.offerFallback(
+                                lowest.first,
+                                buildLink(
+                                    "$label ${lowest.first}p (fallback)",
+                                    lowest.second, lowest.first
+                                )
+                            )
+                        }
+                    }
+                    // Bucketed variants existed but were already emitted
+                    // for this server: not a zero-link situation.
+                    return 0
+                }
+            }
         }
-        return emitted
+
+        // Single stream (direct file, media playlist, or unparseable
+        // master): emit only if its known height buckets to 360/480/720.
+        val bucket = bucketOf(hint)
+        if (bucket != null) {
+            if (!gate.emittedBuckets.add("$label|$bucket")) return 0
+            callback(buildLink("$label ${bucket}p", streamUrl, bucket))
+            gate.bucketed++
+            return 1
+        }
+        if (hint > 760) {
+            gate.offerFallback(
+                hint, buildLink("$label ${hint}p (fallback)", streamUrl, hint)
+            )
+        } else {
+            gate.offerFallback(
+                761, buildLink("$label Auto (fallback)", streamUrl, hint)
+            )
+        }
+        return 0
     }
 
     /**
-     * Expand links collected from loadExtractor: HLS masters go through
-     * emitStream (Auto + quality variants, headers preserved), other
-     * links pass through unchanged apart from an encoded referer.
+     * Expand links collected from loadExtractor under the same rule:
+     * HLS masters go through emitStream; direct links are bucketed by
+     * their known quality (relabeled to the bucket), dropped to the
+     * gate fallback if >760 or unknown. Bucketed links from this
+     * server are collected and emitted ordered 360, 480, 720.
      */
     private suspend fun expandLinks(
         label: String,
         links: List<ExtractorLink>,
         fallbackReferer: String,
         callback: (ExtractorLink) -> Unit,
-        seen: MutableSet<String>
+        seen: MutableSet<String>,
+        gate: QualityGate
     ): Int {
-        var emitted = 0
+        val collected = mutableListOf<ExtractorLink>()
+        suspend fun relabel(
+            link: ExtractorLink, linkName: String, quality: Int
+        ): ExtractorLink = newExtractorLink(
+            name, linkName, link.url, ExtractorLinkType.VIDEO
+        ) {
+            this.referer = enc(link.referer.ifBlank { fallbackReferer })
+            if (quality > 0) this.quality = quality
+            val safeHeaders = link.headers.mapValues { (k, v) ->
+                if (k.equals("Referer", ignoreCase = true)) enc(v) else v
+            }
+            if (safeHeaders.isNotEmpty()) this.headers = safeHeaders
+            this.extractorData = link.extractorData
+            if (link.audioTracks.isNotEmpty()) this.audioTracks = link.audioTracks
+        }
         for (link in links) {
+            val effectiveLabel = label.ifBlank { link.name }
             if (link.url.lowercase().contains(".m3u8") || link.isM3u8) {
-                emitted += emitStream(
-                    label.ifBlank { link.name }, link.url,
-                    link.referer.ifBlank { fallbackReferer }, callback, seen,
+                emitStream(
+                    effectiveLabel, link.url,
+                    link.referer.ifBlank { fallbackReferer },
+                    { collected += it }, seen, gate,
                     link.headers, link.quality, link.extractorData, link.audioTracks
                 )
-            } else if (seen.add(link.url)) {
-                link.referer = enc(link.referer.ifBlank { fallbackReferer })
-                callback(link)
-                emitted++
+            } else {
+                val hint = if (link.quality > 0) link.quality
+                    else qualityFromText(link.name + " " + link.url)
+                val bucket = bucketOf(hint)
+                if (!seen.add(link.url)) continue
+                if (bucket != null) {
+                    if (!gate.emittedBuckets.add("$effectiveLabel|$bucket")) continue
+                    collected += relabel(link, "$effectiveLabel ${bucket}p", bucket)
+                    gate.bucketed++
+                } else if (hint > 760) {
+                    gate.offerFallback(hint, relabel(link, "$effectiveLabel ${hint}p (fallback)", hint))
+                } else {
+                    gate.offerFallback(761, relabel(link, "$effectiveLabel Auto (fallback)", link.quality))
+                }
             }
         }
-        return emitted
+        collected.sortedBy { it.quality }.forEach(callback)
+        return collected.size
     }
 
     private fun unpackPacked(html: String): String? {
