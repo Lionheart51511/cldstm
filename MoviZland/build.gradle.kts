@@ -1,0 +1,10 @@
+version = 1
+
+cloudstream {
+    description = "MoviZland provider for CloudStream (movizland.tv)"
+    authors = listOf("movizland_abdo")
+    status = 3
+    tvTypes = listOf("Movie", "TvSeries", "Anime")
+    language = "ar"
+    requiresResources = false
+}
