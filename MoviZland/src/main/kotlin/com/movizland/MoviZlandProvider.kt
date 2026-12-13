@@ -323,6 +323,13 @@ class MoviZlandProvider : MainAPI() {
         }
         var found: Int = 0
         val seen: MutableSet<String> = linkedSetOf()
+        // Buffer every link so low qualities (360/480, the user's most
+        // used) can be emitted first instead of buried after 12 servers
+        // and 18 download items. Verified 2026-12-13: 360/480 renditions
+        // exist only on anafast/vidoba/vidspeeds masters; 1vid/vidmoly
+        // carry a single 584-720p variant; downloads are all 1080p.
+        val collected: MutableList<ExtractorLink> = mutableListOf()
+        val collect: (ExtractorLink) -> Unit = { collected += it }
         try {
             val resp = app.get(watchUrl, referer = enc(detailUrl))
             debugLog += "watch=${resp.code}"
@@ -352,12 +359,26 @@ class MoviZlandProvider : MainAPI() {
             }
             debugLog += "servers=${servers.size}"
 
-            for ((label, embed) in servers) {
-                found += resolveEmbed(label, embed, watchUrl, 0, subtitleCallback, callback, seen)
+            // Low-quality hosts first so 360/480 links exist even if a
+            // later server is slow or dead.
+            val orderedServers: List<Pair<String, String>> = servers.sortedBy { (_, embed) ->
+                val host: String = hostOf(embed)
+                if (LOW_QUALITY_HOSTS.any { host.contains(it) }) 0 else 1
+            }
+            for ((label, embed) in orderedServers) {
+                found += resolveEmbed(label, embed, watchUrl, 0, subtitleCallback, collect, seen)
             }
 
-            // Download sources: a.download-item (host + quality).
-            val downloadItems: Elements = document.select("a.download-item[href]")
+            // Download sources: a.download-item (host + quality). All
+            // sampled titles carry 1080p only, so cap attempts and try
+            // any lower quality first if the site ever adds one.
+            val downloadItems: List<Element> = document.select("a.download-item[href]")
+                .sortedBy { el: Element ->
+                    el.selectFirst("strong")?.text()
+                        ?.let { Regex("""(\d{3,4})""").find(it)?.groupValues?.get(1) }
+                        ?.toIntOrNull() ?: Int.MAX_VALUE
+                }
+                .take(8)
             debugLog += "downloads=${downloadItems.size}"
             for (el: Element in downloadItems) {
                 val href: String = fixUrlNull(el.attr("href")) ?: continue
@@ -369,12 +390,25 @@ class MoviZlandProvider : MainAPI() {
                 val label: String = if (quality > 0) "$host ${quality}p (تحميل)"
                 else "$host (تحميل)"
                 found += resolveEmbed(
-                    label, href, watchUrl, quality, subtitleCallback, callback, seen
+                    label, href, watchUrl, quality, subtitleCallback, collect, seen
                 )
             }
         } catch (e: Exception) {
             debugLog += "EXC ${e.javaClass.simpleName}: ${e.message?.take(80)}"
         }
+        // Emit low qualities first (360/480), then Auto, then the rest
+        // ascending, so the user's preferred qualities top the list.
+        collected.sortedWith(
+            compareBy<ExtractorLink> { link: ExtractorLink ->
+                val q: Int = effectiveQuality(link)
+                when {
+                    q in 1..480 -> 0
+                    link.name.endsWith("Auto") -> 1
+                    q > 480 -> 2
+                    else -> 3
+                }
+            }.thenBy { link: ExtractorLink -> effectiveQuality(link) }
+        ).forEach(callback)
         if (found == 0) {
             callback(
                 newExtractorLink(
@@ -386,6 +420,12 @@ class MoviZlandProvider : MainAPI() {
             )
         }
         return true
+    }
+
+    private fun effectiveQuality(link: ExtractorLink): Int {
+        if (link.quality > 0) return link.quality
+        return Regex("""(\d{3,4})p""").find(link.name)
+            ?.groupValues?.get(1)?.toIntOrNull() ?: 0
     }
 
     private fun hostOf(url: String): String =
@@ -471,8 +511,10 @@ class MoviZlandProvider : MainAPI() {
         return emitted
     }
 
-    /** Auto link first, then per-variant quality links (max 6), all
-     *  labeled with the server (and download quality when known). */
+    /** Auto link plus every per-variant quality link, lowest first and
+     *  one link per height (masters repeat heights per codec), labeled
+     *  with the server (and download quality when known). Final list
+     *  order is set in loadLinks: 360/480 first, then Auto, then rest. */
     private suspend fun emitStream(
         label: String,
         streamUrl: String,
@@ -523,9 +565,9 @@ class MoviZlandProvider : MainAPI() {
             variants += height to resolved
         }
         for ((height, variantUrl) in variants
-            .distinctBy { it.second }
-            .sortedByDescending { it.first }
-            .take(6)
+            .distinctBy { it.first }
+            .sortedBy { it.first }
+            .take(10)
         ) {
             if (!seen.add(variantUrl)) continue
             callback(
@@ -582,6 +624,9 @@ class MoviZlandProvider : MainAPI() {
     }
 
     companion object {
+        // Hosts whose masters carry 360/480 renditions (verified
+        // 2026-12-13 across 3 movies + 3 episodes).
+        private val LOW_QUALITY_HOSTS = listOf("anafast", "vidoba", "vidspeed")
         private val YEAR_REGEX = Regex("""(19|20)\d{2}""")
         private val EPISODE_REGEX = Regex("""الحلقة\s*(\d+)""")
         private val SEASON_REGEX = Regex(
