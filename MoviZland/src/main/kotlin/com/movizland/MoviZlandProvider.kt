@@ -323,9 +323,11 @@ class MoviZlandProvider : MainAPI() {
         }
         var found: Int = 0
         val seen: MutableSet<String> = linkedSetOf()
-        // Buffer every link so low qualities (360/480, the user's most
-        // used) can be emitted first instead of buried after 12 servers
-        // and 18 download items. Verified 2026-12-13: 360/480 renditions
+        // Buffer every link: playback is 360/480/720 only (bucketed in
+        // emitStream, ordered 360,480,720 here). Fallback links
+        // (>720 / Auto / unknown, labeled fallback) survive only when no
+        // bucketed link exists for the title, so filtering never
+        // produces zero links. Verified 2026-12-13: 360/480 renditions
         // exist only on anafast/vidoba/vidspeeds masters; 1vid/vidmoly
         // carry a single 584-720p variant; downloads are all 1080p.
         val collected: MutableList<ExtractorLink> = mutableListOf()
@@ -370,46 +372,54 @@ class MoviZlandProvider : MainAPI() {
             }
 
             // Download sources: a.download-item (host + quality). All
-            // sampled titles carry 1080p only, so cap attempts and try
-            // any lower quality first if the site ever adds one.
-            val downloadItems: List<Element> = document.select("a.download-item[href]")
-                .sortedBy { el: Element ->
-                    el.selectFirst("strong")?.text()
+            // sampled titles carry 1080p only, so known >720 downloads
+            // are skipped without probing; only <=720 downloads are
+            // probed (lowest first, cap 8). High/unknown downloads are
+            // a fallback probed only if watch + low downloads yielded
+            // zero links at all (total download probes still cap 8).
+            val downloads: List<Triple<String, String, Int>> =
+                document.select("a.download-item[href]").mapNotNull { el: Element ->
+                    val href: String = fixUrlNull(el.attr("href"))
+                        ?: return@mapNotNull null
+                    val host: String = el.selectFirst("span")?.text()?.trim()
+                        ?.takeIf { it.isNotEmpty() } ?: hostOf(href)
+                    val quality: Int = el.selectFirst("strong")?.text()
                         ?.let { Regex("""(\d{3,4})""").find(it)?.groupValues?.get(1) }
-                        ?.toIntOrNull() ?: Int.MAX_VALUE
+                        ?.toIntOrNull() ?: 0
+                    Triple("$host (تحميل)", href, quality)
+                }.sortedBy { (_, _, quality) ->
+                    if (quality > 0) quality else Int.MAX_VALUE
                 }
-                .take(8)
-            debugLog += "downloads=${downloadItems.size}"
-            for (el: Element in downloadItems) {
-                val href: String = fixUrlNull(el.attr("href")) ?: continue
-                val host: String = el.selectFirst("span")?.text()?.trim()
-                    ?.takeIf { it.isNotEmpty() } ?: hostOf(href)
-                val quality: Int = el.selectFirst("strong")?.text()
-                    ?.let { Regex("""(\d{3,4})""").find(it)?.groupValues?.get(1) }
-                    ?.toIntOrNull() ?: 0
-                val label: String = if (quality > 0) "$host ${quality}p (تحميل)"
-                else "$host (تحميل)"
+            val lowDownloads: List<Triple<String, String, Int>> =
+                downloads.filter { it.third in 1..720 }.take(8)
+            var downloadProbes: Int = 0
+            for ((label, href, quality) in lowDownloads) {
+                downloadProbes++
                 found += resolveEmbed(
                     label, href, watchUrl, quality, subtitleCallback, collect, seen
                 )
             }
+            if (collected.isEmpty()) {
+                val fallbackDownloads: List<Triple<String, String, Int>> =
+                    downloads.filter { it.third !in 1..720 }
+                        .take(8 - downloadProbes)
+                for ((label, href, quality) in fallbackDownloads) {
+                    downloadProbes++
+                    found += resolveEmbed(
+                        label, href, watchUrl, quality, subtitleCallback, collect, seen
+                    )
+                }
+            }
+            debugLog += "downloads=${downloads.size} probed=$downloadProbes"
         } catch (e: Exception) {
             debugLog += "EXC ${e.javaClass.simpleName}: ${e.message?.take(80)}"
         }
-        // Emit low qualities first (360/480), then Auto, then the rest
-        // ascending, so the user's preferred qualities top the list.
-        collected.sortedWith(
-            compareBy<ExtractorLink> { link: ExtractorLink ->
-                val q: Int = effectiveQuality(link)
-                when {
-                    q in 1..480 -> 0
-                    link.name.endsWith("Auto") -> 1
-                    q > 480 -> 2
-                    else -> 3
-                }
-            }.thenBy { link: ExtractorLink -> effectiveQuality(link) }
-        ).forEach(callback)
-        if (found == 0) {
+        // Emit bucketed 360, then 480, then 720 (stable within a
+        // bucket, so low-quality hosts probed first stay first).
+        // Fallbacks are emitted only if no bucketed link exists.
+        val selected: List<ExtractorLink> = selectLinks(collected)
+        selected.forEach(callback)
+        if (selected.isEmpty()) {
             callback(
                 newExtractorLink(
                     name,
@@ -428,6 +438,54 @@ class MoviZlandProvider : MainAPI() {
             ?.groupValues?.get(1)?.toIntOrNull() ?: 0
     }
 
+    /** Playback buckets: <=420 -> 360, 421-600 -> 480, 601-760 -> 720.
+     *  Anything taller (or unknown) has no bucket and is fallback-only. */
+    private fun bucketOf(height: Int): Int? = when {
+        height in 1..420 -> 360
+        height in 421..600 -> 480
+        height in 601..760 -> 720
+        else -> null
+    }
+
+    private fun isBucketed(link: ExtractorLink): Boolean =
+        link.quality in intArrayOf(360, 480, 720) &&
+            !link.name.contains("(fallback)")
+
+    /** Server part of a link name, for one-per-bucket-per-server dedupe. */
+    private fun baseName(link: ExtractorLink): String =
+        link.name.removeSuffix(" (fallback)")
+            .removeSuffix(" Auto")
+            .replace(Regex(""" \d{3,4}p$"""), "")
+
+    /**
+     * Final link selection. If any bucketed (360/480/720) link exists,
+     * emit only those: one per bucket per server, ordered 360,480,720,
+     * dropping Auto masters, >720 and unknown links. Otherwise emit
+     * a single fallback (Auto ranked just above 720, then lowest
+     * known height, unknown last)
+     * so filtering alone never yields zero links.
+     */
+    private fun selectLinks(collected: List<ExtractorLink>): List<ExtractorLink> {
+        val bucketed: List<ExtractorLink> = collected.filter { isBucketed(it) }
+        if (bucketed.isNotEmpty()) {
+            val seenBuckets: MutableSet<String> = mutableSetOf()
+            return bucketed
+                .filter { seenBuckets.add("${baseName(it)}|${it.quality}") }
+                .sortedBy { it.quality }
+        }
+        return collected
+            .sortedBy {
+                val q: Int = effectiveQuality(it)
+                when {
+                    // Auto may still adapt down; rank it just above 720.
+                    it.name.contains("Auto (fallback)") -> 761
+                    q > 0 -> q
+                    else -> Int.MAX_VALUE
+                }
+            }
+            .take(1)
+    }
+
     private fun hostOf(url: String): String =
         runCatching { java.net.URL(url).host.removePrefix("www.") }
             .getOrDefault("Server")
@@ -442,6 +500,11 @@ class MoviZlandProvider : MainAPI() {
         callback: (ExtractorLink) -> Unit,
         seen: MutableSet<String>
     ): Int {
+        // A download/server href can be the stream itself.
+        val lowerEmbed: String = embed.lowercase()
+        if (lowerEmbed.contains(".m3u8") || lowerEmbed.contains(".mp4")) {
+            return emitStream(label, embed, referer, qualityHint, callback, seen)
+        }
         var emitted: Int = scrapeEmbed(label, embed, referer, qualityHint, callback, seen)
         if (emitted == 0) {
             val collected: MutableList<ExtractorLink> = mutableListOf()
@@ -494,6 +557,20 @@ class MoviZlandProvider : MainAPI() {
         seen: MutableSet<String>
     ): Int {
         var emitted: Int = 0
+        suspend fun relabel(
+            link: ExtractorLink, linkName: String, quality: Int
+        ): ExtractorLink = newExtractorLink(
+            name, linkName, link.url, ExtractorLinkType.VIDEO
+        ) {
+            this.referer = enc(link.referer.ifBlank { fallbackReferer })
+            if (quality > 0) this.quality = quality
+            val safeHeaders = link.headers.mapValues { (k, v) ->
+                if (k.equals("Referer", ignoreCase = true)) enc(v) else v
+            }
+            if (safeHeaders.isNotEmpty()) this.headers = safeHeaders
+            this.extractorData = link.extractorData
+            if (link.audioTracks.isNotEmpty()) this.audioTracks = link.audioTracks
+        }
         for (link: ExtractorLink in links) {
             if (link.url.lowercase().contains(".m3u8") || link.isM3u8) {
                 emitted += emitStream(
@@ -502,19 +579,37 @@ class MoviZlandProvider : MainAPI() {
                     callback, seen, link.headers, link.extractorData, link.audioTracks
                 )
             } else if (seen.add(link.url)) {
-                link.referer = enc(link.referer.ifBlank { fallbackReferer })
-                if (link.quality <= 0 && qualityHint > 0) link.quality = qualityHint
-                callback(link)
+                val knownQuality = if (link.quality > 0) link.quality else qualityHint
+                // Bucket known heights; >720/unknown extractor links
+                // become fallback-only (dropped if any bucketed link
+                // exists for the title, see selectLinks).
+                val bucket = bucketOf(knownQuality)
+                callback(
+                    when {
+                        bucket != null -> relabel(link, "$label ${bucket}p", bucket)
+                        knownQuality > 0 -> relabel(
+                            link, "$label ${knownQuality}p (fallback)", knownQuality
+                        )
+                        else -> relabel(link, "$label (fallback)", 0)
+                    }
+                )
                 emitted++
             }
         }
         return emitted
     }
 
-    /** Auto link plus every per-variant quality link, lowest first and
-     *  one link per height (masters repeat heights per codec), labeled
-     *  with the server (and download quality when known). Final list
-     *  order is set in loadLinks: 360/480 first, then Auto, then rest. */
+    /**
+     * Emit one stream under the 360/480/720-only rule.
+     * HLS master with variants: NO Auto link; one link per bucket
+     * (360/480/720, variant closest to the bucket height), dropping
+     * >760 variants. If every variant is >760, emit only the lowest
+     * variant as a labeled fallback. No variants (single rendition,
+     * mp4, or playlist fetch failed): bucket the known quality hint,
+     * otherwise emit a labeled Auto/unknown fallback. Fallbacks are
+     * dropped in selectLinks when any bucketed link exists, and are
+     * the only links emitted when nothing bucketed exists.
+     */
     private suspend fun emitStream(
         label: String,
         streamUrl: String,
@@ -531,57 +626,88 @@ class MoviZlandProvider : MainAPI() {
             if (k.equals("Referer", ignoreCase = true)) enc(v) else v
         }
         val isM3u8: Boolean = streamUrl.lowercase().contains(".m3u8")
-        callback(
-            newExtractorLink(
-                name, "$label Auto", streamUrl,
-                if (isM3u8) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
-            ) {
-                this.referer = enc(referer)
-                if (qualityHint > 0) this.quality = qualityHint
-                if (safeHeaders.isNotEmpty()) this.headers = safeHeaders
-                this.extractorData = extractorData
-                if (audioTracks.isNotEmpty()) this.audioTracks = audioTracks
-            }
-        )
-        if (!isM3u8) return 1
-        var emitted: Int = 1
-        val playlist: String = runCatching {
-            app.get(streamUrl, referer = enc(referer), headers = safeHeaders).text
-        }.getOrNull() ?: return emitted
-        if (!playlist.contains("#EXT-X-STREAM-INF")) return emitted
-        val variants: MutableList<Pair<Int, String>> = mutableListOf()
-        val lines: List<String> = playlist.lines()
-        for (i: Int in lines.indices) {
-            val line: String = lines[i].trim()
-            if (!line.startsWith("#EXT-X-STREAM-INF")) continue
-            val height: Int = Regex("""RESOLUTION=\d+x(\d+)""").find(line)
-                ?.groupValues?.get(1)?.toIntOrNull() ?: continue
-            val uri: String = lines.drop(i + 1).firstOrNull {
-                it.isNotBlank() && !it.startsWith("#")
-            }?.trim() ?: continue
-            val resolved: String = runCatching {
-                java.net.URL(java.net.URL(streamUrl), uri).toString()
-            }.getOrNull() ?: continue
-            variants += height to resolved
-        }
-        for ((height, variantUrl) in variants
-            .distinctBy { it.first }
-            .sortedBy { it.first }
-            .take(10)
-        ) {
-            if (!seen.add(variantUrl)) continue
+
+        suspend fun emit(linkName: String, url: String, type: ExtractorLinkType, quality: Int) {
             callback(
-                newExtractorLink(
-                    name, "$label ${height}p", variantUrl, ExtractorLinkType.M3U8
-                ) {
+                newExtractorLink(name, linkName, url, type) {
                     this.referer = enc(referer)
-                    this.quality = height
+                    if (quality > 0) this.quality = quality
                     if (safeHeaders.isNotEmpty()) this.headers = safeHeaders
+                    this.extractorData = extractorData
+                    if (audioTracks.isNotEmpty()) this.audioTracks = audioTracks
                 }
             )
-            emitted++
         }
-        return emitted
+
+        val variants: MutableList<Pair<Int, String>> = mutableListOf()
+        if (isM3u8) {
+            val playlist: String? = runCatching {
+                app.get(streamUrl, referer = enc(referer), headers = safeHeaders).text
+            }.getOrNull()
+            if (playlist != null && playlist.contains("#EXT-X-STREAM-INF")) {
+                val lines: List<String> = playlist.lines()
+                for (i: Int in lines.indices) {
+                    val line: String = lines[i].trim()
+                    if (!line.startsWith("#EXT-X-STREAM-INF")) continue
+                    val height: Int = Regex("""RESOLUTION=\d+x(\d+)""").find(line)
+                        ?.groupValues?.get(1)?.toIntOrNull() ?: continue
+                    val uri: String = lines.drop(i + 1).firstOrNull {
+                        it.isNotBlank() && !it.startsWith("#")
+                    }?.trim() ?: continue
+                    val resolved: String = runCatching {
+                        java.net.URL(java.net.URL(streamUrl), uri).toString()
+                    }.getOrNull() ?: continue
+                    variants += height to resolved
+                }
+            }
+        }
+
+        if (variants.isNotEmpty()) {
+            val byBucket: Map<Int, Pair<Int, String>> = variants
+                .mapNotNull { (height, url) ->
+                    bucketOf(height)?.let { bucket -> bucket to (height to url) }
+                }
+                .groupBy({ it.first }, { it.second })
+                .mapValues { (bucket, options) ->
+                    options.sortedWith(
+                        compareBy<Pair<Int, String>> {
+                            kotlin.math.abs(it.first - bucket)
+                        }.thenBy { it.first }
+                    ).first()
+                }
+            if (byBucket.isNotEmpty()) {
+                var emitted: Int = 0
+                for (bucket: Int in byBucket.keys.sorted()) {
+                    val variantUrl: String = byBucket.getValue(bucket).second
+                    if (!seen.add(variantUrl)) continue
+                    emit("$label ${bucket}p", variantUrl, ExtractorLinkType.M3U8, bucket)
+                    emitted++
+                }
+                return emitted
+            }
+            // Every variant is >760: lowest one only, fallback-labeled.
+            val (height, variantUrl) = variants.minByOrNull { it.first } ?: return 0
+            if (!seen.add(variantUrl)) return 0
+            emit(
+                "$label ${height}p (fallback)", variantUrl,
+                ExtractorLinkType.M3U8, height
+            )
+            return 1
+        }
+
+        // No variants: trust a bucketable hint, else fallback-only.
+        val bucket: Int? = bucketOf(qualityHint)
+        val type: ExtractorLinkType =
+            if (isM3u8) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
+        when {
+            bucket != null -> emit("$label ${bucket}p", streamUrl, type, bucket)
+            qualityHint > 0 -> emit(
+                "$label ${qualityHint}p (fallback)", streamUrl, type, qualityHint
+            )
+            isM3u8 -> emit("$label Auto (fallback)", streamUrl, type, 0)
+            else -> emit("$label (fallback)", streamUrl, type, 0)
+        }
+        return 1
     }
 
     private fun unpackPacked(html: String): String? {
