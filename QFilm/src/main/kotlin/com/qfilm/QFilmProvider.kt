@@ -136,6 +136,49 @@ class QFilmProvider : MainAPI() {
         }
     }
 
+    /** 360/480/720-only rule: bucket an actual height, drop >760. */
+    private fun bucketOf(height: Int): Int? = when {
+        height <= 0 -> null
+        height <= 420 -> 360
+        height <= 600 -> 480
+        height <= 760 -> 720
+        else -> null
+    }
+
+    /**
+     * Collects links instead of emitting immediately. Bucketed links are
+     * flushed ordered 360/480/720, one per bucket per server. Unknown,
+     * >760 and Auto-master candidates are buffered as fallbacks and
+     * flushed ONLY when no bucketed link exists for the whole title, so
+     * the quality filter never turns a working title into zero links.
+     */
+    private class LinkSink {
+        val bucketed = mutableListOf<Pair<Int, ExtractorLink>>()
+        val fallbacks = mutableListOf<ExtractorLink>()
+        private val bucketKeys = mutableSetOf<Pair<String, Int>>()
+        val hasBucketed: Boolean get() = bucketed.isNotEmpty()
+
+        fun addBucketed(server: String, bucket: Int, link: ExtractorLink): Boolean {
+            if (!bucketKeys.add(server to bucket)) return false
+            bucketed += bucket to link
+            return true
+        }
+
+        fun addFallback(link: ExtractorLink) {
+            fallbacks += link
+        }
+
+        fun flush(callback: (ExtractorLink) -> Unit): Int {
+            val out = if (bucketed.isNotEmpty()) {
+                bucketed.sortedBy { it.first }.map { it.second }
+            } else {
+                fallbacks.distinctBy { it.url }
+            }
+            out.forEach(callback)
+            return out.size
+        }
+    }
+
     override suspend fun loadLinks(
         data: String,
         isCasting: Boolean,
@@ -176,31 +219,40 @@ class QFilmProvider : MainAPI() {
             .append(" hosts=")
             .append(candidates.joinToString(",") { hostOf(it.second) })
 
+        // 360/480/720-only: collect into the sink, flush ordered at the
+        // end; buffered fallbacks flush only if nothing bucketed exists.
+        val sink = LinkSink()
         val seenStreams = linkedSetOf<String>()
         val stats = Stats()
-        var found = false
         val succeededHosts = mutableSetOf<String>()
         val watchFileIds = mutableSetOf<String>()
         for ((label, serverUrl) in candidates) {
             fileIdOf(serverUrl)?.let { watchFileIds += it }
             val hostLabel = shortHost(serverUrl)
-            val before = seenStreams.size
-            val emitted = scrapeEmbed(
+            var emitted = scrapeEmbed(
                 serverUrl, hostLabel, embedUrl,
-                callback, seenStreams, report, depth = 0, stats = stats
+                sink, seenStreams, report, depth = 0, stats = stats
             )
             if (emitted > 0) {
-                found = true
                 succeededHosts += hostLabel
-            } else if (runCatching {
-                    loadExtractor(serverUrl, enc(embedUrl), subtitleCallback, callback)
-                }.getOrDefault(false)
-            ) {
-                found = true
-                succeededHosts += hostLabel
-                report.append(" ").append(hostOf(serverUrl)).append(":extractor")
+            } else {
+                // Extractor links are collected and bucketed/filtered too,
+                // never passed straight to the callback.
+                val collected = mutableListOf<ExtractorLink>()
+                runCatching {
+                    loadExtractor(serverUrl, enc(embedUrl), subtitleCallback) {
+                        collected += it
+                    }
+                }
+                emitted = expandLinks(
+                    hostLabel, collected, embedUrl, sink, seenStreams, stats = stats
+                )
+                if (emitted > 0) {
+                    succeededHosts += hostLabel
+                    report.append(" ").append(hostOf(serverUrl)).append(":extractor")
+                }
             }
-            if (seenStreams.size == before && emitted == 0) {
+            if (emitted == 0) {
                 report.append(" ").append(hostLabel).append(":none")
             }
         }
@@ -208,7 +260,10 @@ class QFilmProvider : MainAPI() {
         // Download-page hosts as EXTRA sources after watch servers.
         // Verified 2026-12-13: download.php lists host links only
         // (liiivideo.com/d/<id>, vidspeeds.org/d/<id>, voe.sx/<id>/download),
-        // no quality sections; quality comes from HLS variants.
+        // no quality sections, so no known >720 entry can be skipped
+        // before probing; quality comes from HLS variants and is bucketed
+        // in emitStream. Probing is capped at 8 attempts total (each
+        // embed-form scrape and each extractor call counts as one).
         try {
             val downloadUrl = "$mainUrl/download.php?vid=$vid"
             val download = app.get(downloadUrl, referer = enc(data))
@@ -222,10 +277,13 @@ class QFilmProvider : MainAPI() {
             }
             report.append(" dlHosts=")
                 .append(dlCandidates.joinToString(",") { hostOf(it) })
-            for (dlUrl in dlCandidates.take(6)) {
+            var dlAttempts = 0
+            for (dlUrl in dlCandidates) {
+                if (dlAttempts >= 8) break
                 val hostLabel = shortHost(dlUrl)
                 val fid = fileIdOf(dlUrl)
-                // Same file as a watch server that already worked: skip dup.
+                // Same file as a watch server that already worked: skip dup
+                // (checked before probing, does not consume an attempt).
                 if (fid != null && fid in watchFileIds && hostLabel in succeededHosts) {
                     report.append(" ").append(hostLabel).append(":dlDupSkip")
                     continue
@@ -233,25 +291,36 @@ class QFilmProvider : MainAPI() {
                 stats.downloadTried++
                 var emitted = 0
                 for (candidate in embedVariantsOf(dlUrl)) {
+                    if (dlAttempts >= 8) break
+                    dlAttempts++
                     emitted = scrapeEmbed(
                         candidate, hostLabel, downloadUrl,
-                        callback, seenStreams, report, depth = 0,
-                        stats = stats, downloadQuality = -1
+                        sink, seenStreams, report, depth = 0,
+                        stats = stats, download = true
                     )
                     if (emitted > 0) break
                 }
                 if (emitted > 0) {
-                    found = true
                     stats.downloadFound++
-                } else if (runCatching {
-                        loadExtractor(dlUrl, enc(downloadUrl), subtitleCallback, callback)
-                    }.getOrDefault(false)
-                ) {
-                    found = true
-                    stats.downloadFound++
-                    report.append(" ").append(hostOf(dlUrl)).append(":dlExtractor")
+                } else if (dlAttempts < 8) {
+                    dlAttempts++
+                    val collected = mutableListOf<ExtractorLink>()
+                    runCatching {
+                        loadExtractor(dlUrl, enc(downloadUrl), subtitleCallback) {
+                            collected += it
+                        }
+                    }
+                    emitted = expandLinks(
+                        hostLabel, collected, downloadUrl, sink, seenStreams,
+                        download = true, stats = stats
+                    )
+                    if (emitted > 0) {
+                        stats.downloadFound++
+                        report.append(" ").append(hostOf(dlUrl)).append(":dlExtractor")
+                    }
                 }
             }
+            report.append(" dlAttempts=").append(dlAttempts)
         } catch (e: Exception) {
             report.append(" dlExc=").append(e.javaClass.simpleName)
                 .append(":").append(e.message?.take(80))
@@ -262,7 +331,7 @@ class QFilmProvider : MainAPI() {
             .append(" dlTried=").append(stats.downloadTried)
             .append(" dlFound=").append(stats.downloadFound)
 
-        if (!found) {
+        if (sink.flush(callback) == 0) {
             emitDebug(report.toString(), embedUrl, callback)
         }
         return true
@@ -280,12 +349,12 @@ class QFilmProvider : MainAPI() {
         embed: String,
         label: String,
         referer: String,
-        callback: (ExtractorLink) -> Unit,
+        sink: LinkSink,
         seenStreams: MutableSet<String>,
         report: StringBuilder,
         depth: Int,
         stats: Stats,
-        downloadQuality: Int? = null
+        download: Boolean = false
     ): Int {
         val host = hostOf(embed)
         val response = try {
@@ -305,10 +374,10 @@ class QFilmProvider : MainAPI() {
             for (m in STREAM_URL_REGEX.findAll(text)) {
                 val streamUrl = m.value.replace("\\/", "/")
                     .trimEnd('\\', '"', '\'', ',', ')')
-                if (!seenStreams.add(streamUrl)) continue
+                if (streamUrl in seenStreams) continue
                 emitted += emitStream(
-                    label, streamUrl, embed, callback, seenStreams,
-                    stats, downloadQuality
+                    label, streamUrl, embed, sink, seenStreams,
+                    download = download, stats = stats
                 )
             }
         }
@@ -321,14 +390,13 @@ class QFilmProvider : MainAPI() {
             for (n in nested) {
                 emitted += scrapeEmbed(
                     n, shortHost(n), embed,
-                    callback, seenStreams, report, depth + 1,
-                    stats, downloadQuality
+                    sink, seenStreams, report, depth + 1,
+                    stats, download
                 )
             }
         }
         return emitted
     }
-
 
     private class Stats {
         var masters = 0
@@ -362,83 +430,217 @@ class QFilmProvider : MainAPI() {
     }
 
     /**
-     * Emit a stream link. For HLS masters: original as "Auto" first
-     * (the v1 working link), then one link per #EXT-X-STREAM-INF variant
-     * labeled with its height, highest first, max 6.
-     * downloadQuality: null = watch server; -1 = download, unknown quality;
-     * >0 = download section quality.
+     * Expand links collected from loadExtractor under the same rule:
+     * HLS goes through [emitStream]; direct links are bucketed by their
+     * known quality (or [qualityHint]); >760 and unknown-quality links
+     * are buffered as fallbacks only. Scrape-first order is unchanged:
+     * this runs only when our own scrape found nothing.
+     */
+    private suspend fun expandLinks(
+        label: String,
+        links: List<ExtractorLink>,
+        fallbackReferer: String,
+        sink: LinkSink,
+        seen: MutableSet<String>,
+        qualityHint: Int = 0,
+        download: Boolean = false,
+        stats: Stats? = null
+    ): Int {
+        var handled = 0
+        val suffix = if (download) " (تحميل)" else ""
+        for (link in links) {
+            if (link.url.lowercase().contains(".m3u8") || link.isM3u8) {
+                handled += emitStream(
+                    label, link.url, link.referer.ifBlank { fallbackReferer },
+                    sink, seen, link.headers,
+                    if (link.quality > 0) link.quality else qualityHint,
+                    link.extractorData, link.audioTracks, download, stats
+                )
+            } else if (seen.add(link.url)) {
+                val known = if (link.quality > 0) link.quality else qualityHint
+                val bucket = bucketOf(known)
+                val safeHeaders = link.headers.mapValues { (k, v) ->
+                    if (k.equals("Referer", ignoreCase = true)) enc(v) else v
+                }
+                suspend fun makeLink(linkName: String, quality: Int): ExtractorLink =
+                    newExtractorLink(name, linkName, link.url, ExtractorLinkType.VIDEO) {
+                        this.referer = enc(link.referer.ifBlank { fallbackReferer })
+                        if (quality > 0) this.quality = quality
+                        if (safeHeaders.isNotEmpty()) this.headers = safeHeaders
+                        this.extractorData = link.extractorData
+                        if (link.audioTracks.isNotEmpty()) {
+                            this.audioTracks = link.audioTracks
+                        }
+                    }
+                when {
+                    bucket != null -> sink.addBucketed(
+                        label + suffix, bucket,
+                        makeLink("$label ${bucket}p$suffix", bucket)
+                    )
+                    known > 760 -> sink.addFallback(
+                        makeLink("$label ${known}p$suffix (fallback)", known)
+                    )
+                    else -> sink.addFallback(
+                        makeLink("$label Auto$suffix (fallback)", 0)
+                    )
+                }
+                handled++
+            }
+        }
+        return handled
+    }
+
+    /**
+     * Buffer a stream under the 360/480/720-only rule. HLS masters with
+     * parseable variants emit NO Auto link: one link per bucket
+     * (<=420->360, 421-600->480, 601-760->720, exact/closest height
+     * wins, lighter wins ties), >760 variants dropped. A master with no
+     * parseable variants is bucketed by [qualityHint] when known, else
+     * buffered as "Auto (fallback)"; a master whose variants are all
+     * >760 buffers its lowest variant as "(fallback)". Fallbacks flush
+     * only if the title ends up with no bucketed link (see [LinkSink]).
+     * Returns 1 when the stream was handled (bucketed or buffered), so
+     * callers do not fall through to extractors for a working stream.
      */
     private suspend fun emitStream(
         label: String,
         streamUrl: String,
         referer: String,
-        callback: (ExtractorLink) -> Unit,
-        seenStreams: MutableSet<String>,
-        stats: Stats,
-        downloadQuality: Int?
+        sink: LinkSink,
+        seen: MutableSet<String>,
+        headers: Map<String, String> = emptyMap(),
+        qualityHint: Int = 0,
+        extractorData: String? = null,
+        audioTracks: List<com.lagradost.cloudstream3.AudioFile> = emptyList(),
+        download: Boolean = false,
+        stats: Stats? = null
     ): Int {
+        if (!seen.add(streamUrl)) return 0
+        val safeHeaders = headers.mapValues { (k, v) ->
+            if (k.equals("Referer", ignoreCase = true)) enc(v) else v
+        }
         val isM3u8 = streamUrl.lowercase().contains(".m3u8")
-        val autoName = when {
-            downloadQuality == null -> "$label Auto"
-            downloadQuality > 0 -> "$label ${downloadQuality}p (تحميل) Auto"
-            else -> "$label (تحميل) Auto"
+        val suffix = if (download) " (تحميل)" else ""
+        val serverKey = label + suffix
+        suspend fun makeLink(
+            linkName: String, url: String, type: ExtractorLinkType, quality: Int
+        ): ExtractorLink = newExtractorLink(name, linkName, url, type) {
+            this.referer = enc(referer)
+            if (quality > 0) this.quality = quality
+            if (safeHeaders.isNotEmpty()) this.headers = safeHeaders
+            this.extractorData = extractorData
+            if (audioTracks.isNotEmpty()) this.audioTracks = audioTracks
         }
-        callback(
-            newExtractorLink(
-                name, autoName, streamUrl,
-                if (isM3u8) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
-            ) {
-                this.referer = enc(referer)
-                if (downloadQuality != null && downloadQuality > 0) {
-                    this.quality = downloadQuality
-                }
+        if (!isM3u8) {
+            val bucket = bucketOf(qualityHint)
+            when {
+                bucket != null -> sink.addBucketed(
+                    serverKey, bucket,
+                    makeLink(
+                        "$label ${bucket}p$suffix", streamUrl,
+                        ExtractorLinkType.VIDEO, bucket
+                    )
+                )
+                qualityHint > 760 -> sink.addFallback(
+                    makeLink(
+                        "$label ${qualityHint}p$suffix (fallback)", streamUrl,
+                        ExtractorLinkType.VIDEO, qualityHint
+                    )
+                )
+                else -> sink.addFallback(
+                    makeLink(
+                        "$label Auto$suffix (fallback)", streamUrl,
+                        ExtractorLinkType.VIDEO, 0
+                    )
+                )
             }
-        )
-        if (!isM3u8) return 1
-        var emitted = 1
+            return 1
+        }
         val playlist = runCatching {
-            app.get(streamUrl, referer = enc(referer)).text
-        }.getOrNull() ?: return emitted
-        if (!playlist.contains("#EXT-X-STREAM-INF")) return emitted
-        stats.masters++
+            app.get(streamUrl, referer = enc(referer), headers = safeHeaders).text
+        }.getOrNull()
         val variants = mutableListOf<Pair<Int, String>>()
-        val lines = playlist.lines()
-        for (i in lines.indices) {
-            val line = lines[i].trim()
-            if (!line.startsWith("#EXT-X-STREAM-INF")) continue
-            val height = Regex("""RESOLUTION=\d+x(\d+)""").find(line)
-                ?.groupValues?.get(1)?.toIntOrNull() ?: continue
-            val uri = lines.drop(i + 1).firstOrNull {
-                it.isNotBlank() && !it.startsWith("#")
-            }?.trim() ?: continue
-            val resolved = runCatching {
-                java.net.URL(java.net.URL(streamUrl), uri).toString()
-            }.getOrNull() ?: continue
-            variants += height to resolved
-        }
-        for ((height, variantUrl) in variants
-            .distinctBy { it.second }
-            .sortedByDescending { it.first }
-            .take(6)
-        ) {
-            if (!seenStreams.add(variantUrl)) continue
-            val variantName = if (downloadQuality != null) {
-                "$label ${height}p (تحميل)"
-            } else {
-                "$label ${height}p"
+        if (playlist != null && playlist.contains("#EXT-X-STREAM-INF")) {
+            val lines = playlist.lines()
+            for (i in lines.indices) {
+                val line = lines[i].trim()
+                if (!line.startsWith("#EXT-X-STREAM-INF")) continue
+                val height = Regex("""RESOLUTION=\d+x(\d+)""").find(line)
+                    ?.groupValues?.get(1)?.toIntOrNull() ?: continue
+                val uri = lines.drop(i + 1).firstOrNull {
+                    it.isNotBlank() && !it.startsWith("#")
+                }?.trim() ?: continue
+                val resolved = runCatching {
+                    java.net.URL(java.net.URL(streamUrl), uri).toString()
+                }.getOrNull() ?: continue
+                variants += height to resolved
             }
-            callback(
-                newExtractorLink(
-                    name, variantName, variantUrl, ExtractorLinkType.M3U8
-                ) {
-                    this.referer = enc(referer)
-                    this.quality = height
-                }
-            )
-            stats.variants++
-            emitted++
         }
-        return emitted
+        val distinctVariants = variants.distinctBy { it.second }
+        if (playlist?.contains("#EXT-X-STREAM-INF") == true) {
+            stats?.let { it.masters++ }
+        }
+        distinctVariants.forEach { seen.add(it.second) }
+        if (distinctVariants.isEmpty()) {
+            // No parseable variants: bucket by known quality if we have
+            // one, otherwise buffer the master as an Auto fallback.
+            val bucket = bucketOf(qualityHint)
+            when {
+                bucket != null -> sink.addBucketed(
+                    serverKey, bucket,
+                    makeLink(
+                        "$label ${bucket}p$suffix", streamUrl,
+                        ExtractorLinkType.M3U8, bucket
+                    )
+                )
+                qualityHint > 760 -> sink.addFallback(
+                    makeLink(
+                        "$label ${qualityHint}p$suffix (fallback)", streamUrl,
+                        ExtractorLinkType.M3U8, qualityHint
+                    )
+                )
+                else -> sink.addFallback(
+                    makeLink(
+                        "$label Auto$suffix (fallback)", streamUrl,
+                        ExtractorLinkType.M3U8, 0
+                    )
+                )
+            }
+            return 1
+        }
+        // Variants exist: no Auto master. One link per bucket; drop >760.
+        val byBucket = distinctVariants
+            .mapNotNull { (height, url) ->
+                bucketOf(height)?.let { it to (height to url) }
+            }
+            .groupBy({ it.first }, { it.second })
+        if (byBucket.isEmpty()) {
+            val lowest = distinctVariants.minByOrNull { it.first }!!
+            sink.addFallback(
+                makeLink(
+                    "$label ${lowest.first}p$suffix (fallback)", lowest.second,
+                    ExtractorLinkType.M3U8, lowest.first
+                )
+            )
+            return 1
+        }
+        for (bucket in byBucket.keys.sorted()) {
+            val variantUrl = byBucket.getValue(bucket).minWithOrNull(
+                compareBy<Pair<Int, String>>(
+                    { if (it.first >= bucket) it.first - bucket else bucket - it.first },
+                    { it.first }
+                )
+            )!!.second
+            stats?.let { it.variants++ }
+            sink.addBucketed(
+                serverKey, bucket,
+                makeLink(
+                    "$label ${bucket}p$suffix", variantUrl,
+                    ExtractorLinkType.M3U8, bucket
+                )
+            )
+        }
+        return 1
     }
 
     /**
