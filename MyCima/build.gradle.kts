@@ -1,4 +1,4 @@
-version = 2
+version = 3
 
 cloudstream {
     description = "mycima_abdo provider for CloudStream (vid.mycima.cc)"
