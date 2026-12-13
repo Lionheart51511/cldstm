@@ -1,4 +1,4 @@
-version = 8
+version = 9
 
 cloudstream {
     description = "cimanowtv_abdo provider for CloudStream (cimanow.cc)"
