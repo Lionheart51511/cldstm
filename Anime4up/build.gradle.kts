@@ -1,4 +1,4 @@
-version = 1
+version = 2
 
 cloudstream {
     description = "Anime4up provider for CloudStream (anime4up.moe)"
