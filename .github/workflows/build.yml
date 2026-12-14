@@ -65,7 +65,7 @@ jobs:
           cat > "$OUT/repo.json" <<EOF
           {
             "name": "Abdo CloudStream Extensions",
-            "description": "CloudStream extensions: egybesttv_abdo, cimanowtv_abdo, egydead_abdo, mycima_abdo, qfilm_abdo, egybest_2_abdo, vidbox_abdo, arabseed_abdo, aflaam_abdo, movizland_abdo",
+            "description": "CloudStream extensions: egybesttv_abdo, cimanowtv_abdo, egydead_abdo, mycima_abdo, qfilm_abdo, egybest_2_abdo, vidbox_abdo, arabseed_abdo, aflaam_abdo, movizland_abdo, arablionz_abdo, lodynet_abdo, anime4up_abdo",
             "manifestVersion": 1,
             "pluginLists": [
               "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/builds/plugins.json"
