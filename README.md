@@ -31,3 +31,4 @@ https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/repo.json
 ## التثبيت المحلي
 انقل ملف `.cs3` إلى `Internal storage/Cloudstream3/plugins` (لاحظ رقم 3)، وفعّل All files access لـCloudStream، وأعد فتح التطبيق. لو الدومين محجوب (خطأ `0.0.0.0:443`) غيّر Private DNS إلى `dns.google`.
 | faselhd_abdo | faselhd.online | نسخة 2 (360/480/720 فقط + fallback) — بانتظار تجربة المستخدم على الجهاز |
+| faselhd2_abdo | faselhd.online | نسخة تجريبية 1 من مساعد آخر (تنفيذ بسيط، مسح m3u8/mp4 مباشر فقط) — للمقارنة على الجهاز، منفصلة عن faselhd_abdo |
