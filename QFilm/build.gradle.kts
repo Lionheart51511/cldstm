@@ -1,4 +1,4 @@
-version = 3
+version = 4
 
 cloudstream {
     description = "QFilm provider for CloudStream (a.qfilm.tv)"
