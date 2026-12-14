@@ -366,7 +366,7 @@ object XfsExtractor {
         }
         if (streams.isEmpty()) return 0
         emitSubtitles(texts, embedUrl, subtitleCallback)
-        val hint = Utils.qualityHintFromText(html)
+        val hint = Utils.qualityHintFromText(sourceName) ?: Utils.qualityHintFromText(html)
         val streamHeaders = StreamEmit.browserHeaders(embedUrl, Utils.originOf(embedUrl))
         var emitted = 0
         for (stream in streams) {

@@ -444,18 +444,23 @@ class FaselhdProvider : MainAPI() {
             ServerButton(serverName, id)
         }.sortedBy { serverPriority(it.name) }
 
+        // Buffer every link first: the site lists each quality as its own
+        // server button (e.g. "FASELHD - Server 1 (1080p)"), so per-server
+        // filtering leaks 1080 next to 720/360. Global filter below.
+        val collected = mutableListOf<ExtractorLink>()
+        val collect: (ExtractorLink) -> Unit = { collected.add(it) }
         var emitted = 0
         if (servers.isNotEmpty()) {
             for (server in servers) {
                 if (serverPriority(server.name) >= 99) continue // Byse: human verification, never bypassed
                 val result = resolveEmbed(server.embedId, finalUrl, siteOrigin) ?: continue
                 emitted += when (result) {
-                    is EmbedResult.Iframe -> dispatchExtractor(result.url, server.name, finalUrl, subtitleCallback, callback)
+                    is EmbedResult.Iframe -> dispatchExtractor(result.url, server.name, finalUrl, subtitleCallback, collect)
                     is EmbedResult.Direct -> {
                         val headers = StreamEmit.browserHeaders(finalUrl, siteOrigin)
                         var count = 0
                         for (directUrl in result.urls) {
-                            count += StreamEmit.emitStream(directUrl, headers, server.name, null, callback)
+                            count += StreamEmit.emitStream(directUrl, headers, server.name, Utils.qualityHintFromText(server.name), collect)
                         }
                         count
                     }
@@ -478,11 +483,25 @@ class FaselhdProvider : MainAPI() {
                 for (m in pattern.findAll(html)) found.add(m.value)
             }
             for (embedUrl in found) {
-                emitted += dispatchExtractor(embedUrl, "Server", finalUrl, subtitleCallback, callback)
+                emitted += dispatchExtractor(embedUrl, "Server", finalUrl, subtitleCallback, collect)
             }
         }
 
-        if (emitted == 0) {
+        fun effectiveQuality(link: ExtractorLink): Int =
+            if (link.quality > 0) link.quality else Utils.qualityHintFromText(link.name) ?: 0
+        val low = collected.filter { effectiveQuality(it) in 1..720 }
+        val finalLinks = if (low.isNotEmpty()) {
+            low.sortedWith(compareBy<ExtractorLink> { effectiveQuality(it) }.thenBy { it.name })
+        } else if (collected.isNotEmpty()) {
+            val lowest = collected.minWithOrNull(
+                compareBy<ExtractorLink> { val q = effectiveQuality(it); if (q <= 0) Int.MAX_VALUE else q }
+            )!!
+            // StreamEmit already labels >720/unknown links "(fallback)".
+            listOf(lowest)
+        } else emptyList()
+        finalLinks.forEach(callback)
+
+        if (finalLinks.isEmpty()) {
             // DEBUG link is shown only when there are no stream links at all.
             callback(
                 newExtractorLink("faselhd_abdo", "DEBUG", pageUrl, ExtractorLinkType.VIDEO) {
