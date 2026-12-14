@@ -30,5 +30,8 @@ https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/repo.json
 
 ## التثبيت المحلي
 انقل ملف `.cs3` إلى `Internal storage/Cloudstream3/plugins` (لاحظ رقم 3)، وفعّل All files access لـCloudStream، وأعد فتح التطبيق. لو الدومين محجوب (خطأ `0.0.0.0:443`) غيّر Private DNS إلى `dns.google`.
-| faselhd_abdo | faselhd.online | نسخة 2 (360/480/720 فقط + fallback) — بانتظار تجربة المستخدم على الجهاز |
-| faselhd2_abdo | faselhd.online | نسخة تجريبية 1 من مساعد آخر (تنفيذ بسيط، مسح m3u8/mp4 مباشر فقط) — للمقارنة على الجهاز، منفصلة عن faselhd_abdo |
+| faselhd_abdo | faselhd.online | نسخة 3 (360/480/720 فقط + fallback) — بانتظار تجربة المستخدم على الجهاز |
+| fushaar_abdo | fushaar.my | نسخة 1 (أفلام فقط) — بانتظار تجربة المستخدم على الجهاز |
+| wecima_abdo | wecima.beauty (مرآة وي سيما؛ الدومين الأصلي weciema.net محجوب بـ Cloudflare) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| tuktukcinemas_abdo | tuktukcinemas.com | نسخة 1 (تصفح عبر WP REST API، تشغيل عبر CloudflareKiller) — بانتظار تجربة المستخدم على الجهاز |
+| cima4u_abdo | c4u.top | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
