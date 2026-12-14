@@ -1,4 +1,4 @@
-version = 1
+version = 2
 
 cloudstream {
     description = "LodyNet provider for CloudStream (lodynet.top)"
