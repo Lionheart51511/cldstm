@@ -1,4 +1,4 @@
-version = 13
+version = 14
 
 cloudstream {
     description = "egydead_abdo provider for CloudStream (egydeead.net)"
