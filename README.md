@@ -35,3 +35,7 @@ https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/repo.json
 | wecima_abdo | wecima.beauty (مرآة وي سيما؛ الدومين الأصلي weciema.net محجوب بـ Cloudflare) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
 | tuktukcinemas_abdo | tuktukcinemas.com | نسخة 1 (تصفح عبر WP REST API، تشغيل عبر CloudflareKiller) — بانتظار تجربة المستخدم على الجهاز |
 | cima4u_abdo | c4u.top | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| akwam_abdo | akwam.ss | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| cimaclub_abdo | w.cimacub.com | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| cinemalek_abdo | cimaleek.my | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| topcinema_abdo | topcineema.com (بديل هلا سيما الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
