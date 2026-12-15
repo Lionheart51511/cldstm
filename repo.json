@@ -1,5 +1,5 @@
 {
-    "description": "CloudStream extensions: egybesttv_abdo, cimanowtv_abdo, egydead_abdo, mycima_abdo, qfilm_abdo, egybest_2_abdo, vidbox_abdo, arabseed_abdo, aflaam_abdo, movizland_abdo, arablionz_abdo, lodynet_abdo, anime4up_abdo",
+    "description": "24 Arabic CloudStream extensions (_abdo): movies, series and anime, qualities limited to 360/480/720",
     "manifestVersion": 1,
     "name": "Abdo CloudStream Extensions",
     "pluginLists": [

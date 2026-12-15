@@ -39,3 +39,5 @@ https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/repo.json
 | cimaclub_abdo | w.cimacub.com | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
 | cinemalek_abdo | cimaleek.my | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
 | topcinema_abdo | topcineema.com (بديل هلا سيما الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| cimawbas_abdo | cimawbas.co | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| shahid4u_abdo | shhed4u.com (بديل أفلامكو الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
