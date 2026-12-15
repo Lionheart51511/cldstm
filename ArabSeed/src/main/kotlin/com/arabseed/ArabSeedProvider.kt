@@ -27,7 +27,8 @@ import org.jsoup.nodes.Element
 import java.net.URLEncoder
 
 /**
- * ArabSeed / MySeed (myseed.tv, arabseed.show redirects there) — inspected
+ * ArabSeed / MySeed (myseed.sbs since 2026-12-15; myseed.tv 301-redirects
+ * there) — inspected
  * live 2026-12-13 from raw HTML with curl: no login, no paywall, no
  * Cloudflare hard gate on listing/detail/watch/download pages.
  *
@@ -65,7 +66,7 @@ import java.net.URLEncoder
  *   op=download1, POST op=download2 -> direct .mp4 CDN link (verified).
  */
 class ArabSeedProvider : MainAPI() {
-    override var mainUrl = "https://myseed.tv"
+    override var mainUrl = "https://myseed.sbs"
     override var name = "arabseed_abdo"
     override var lang = "ar"
     override val hasMainPage = true
