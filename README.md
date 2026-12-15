@@ -41,3 +41,9 @@ https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/repo.json
 | topcinema_abdo | topcineema.com (بديل هلا سيما الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
 | cimawbas_abdo | cimawbas.co | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
 | shahid4u_abdo | shhed4u.com (بديل أفلامكو الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| moviztime_abdo | moviztime.boats | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| qissateshq_abdo | qeseh.net (بديل دار داركم الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| arabflix_abdo | ser.3rbflix.tv (بديل سيما تيكتس الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| krmalek_abdo | krmalek.fit (بديل هلا تيوب الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| shahiidanime_abdo | shahiid-anime.net (بديل أنيميات الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| stardima_abdo | stardima.com (بديل أوك أنمي الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
