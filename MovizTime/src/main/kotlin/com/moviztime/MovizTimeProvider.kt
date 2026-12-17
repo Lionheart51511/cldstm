@@ -26,7 +26,7 @@ import org.jsoup.nodes.Element
 import java.net.URLEncoder
 
 /**
- * MovizTime / وقت الأفلام (moviztime.boats, reached via moviz-time.live
+ * MovizTime / وقت الأفلام (moviztime.shop, reached via moviz-time.live
  * redirect; moviz-time.casa is stopped) — inspected live Dec 2026, raw
  * HTML accessible. WordPress "pinthis" theme.
  *
@@ -49,7 +49,7 @@ import java.net.URLEncoder
  *   when no 360/480/720 exists anywhere for the title).
  */
 class MovizTimeProvider : MainAPI() {
-    override var mainUrl = "https://moviztime.boats"
+    override var mainUrl = "https://moviztime.shop"
     override var name = "moviztime_abdo"
     override var lang = "ar"
     override val hasMainPage = true
