@@ -26,7 +26,7 @@ import org.jsoup.nodes.Element
 import java.net.URLEncoder
 
 /**
- * Shahid4u (shhed4u.com) — substitute for dead Aflamco, inspected live
+ * Shahid4u (shiid4u.here) — substitute for dead Aflamco, inspected live
  * Dec 2026, raw HTML accessible (shaeed4u.net redirects here).
  * Same template as EgyDead, provider logic reused.
  *
@@ -44,7 +44,7 @@ import java.net.URLEncoder
  *   real master.m3u8 (packed-JS unpack) before writing this.
  */
 class Shahid4uProvider : MainAPI() {
-    override var mainUrl = "https://shhed4u.com"
+    override var mainUrl = "https://shiid4u.here"
     override var name = "shahid4u_abdo"
     override var lang = "ar"
     override val hasMainPage = true
