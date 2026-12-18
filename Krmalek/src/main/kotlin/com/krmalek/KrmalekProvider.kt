@@ -13,7 +13,7 @@ import java.net.URLEncoder
  * Krmalek (كرمالك), verified live 2026-12-15 via curl raw HTML.
  * NOTE: substitute for HalaTube (hala-tube.site is a parked/for-sale
  * page, hala.tube is for sale, halatube.com does not answer).
- * Live domain: krmalek.fit (krmalk.org redirects there), title
+ * Live domain: maz.kirmalk.com (krmalek.fit 301-redirects there, verified 2026-12-18), title
  * "موقع كرمالك", PHPMelody core with a custom kr-* front end.
  * - Cards by section: article.kr-vcard (movies02), .kr-series-tile
  *   (series02, links to series-profile.php?id=), .kr-latest-card
@@ -42,7 +42,7 @@ import java.net.URLEncoder
  *   download.php returns 404, not used.
  */
 class KrmalekProvider : MainAPI() {
-    override var mainUrl = "https://krmalek.fit"
+    override var mainUrl = "https://maz.kirmalk.com"
     override var name = "krmalek_abdo"
     override var lang = "ar"
     override val hasMainPage = true
@@ -290,7 +290,7 @@ class KrmalekProvider : MainAPI() {
                 val frames: List<Element> = watchDoc.select("iframe[src]")
                 for (frame in frames) {
                     val src: String = fixUrlNull(frame.attr("src")) ?: continue
-                    if (src.startsWith("http") && !src.contains("krmalek.fit")) {
+                    if (src.startsWith("http") && !src.contains("kirmalk.com")) {
                         candidates += shortHost(src) to src
                     }
                 }
@@ -304,7 +304,7 @@ class KrmalekProvider : MainAPI() {
                 val bare = Regex("""https?://[^\\s"'<>]+""")
                     .findAll(embedDoc.body()?.text().orEmpty())
                     .map { it.value }
-                    .filter { !it.contains("krmalek.fit") }
+                    .filter { !it.contains("kirmalk.com") }
                     .distinct().toList()
                 for (src in bare) candidates += shortHost(src) to src
             }.onFailure { debugLog += "embedFetch=${it.javaClass.simpleName}" }
@@ -416,7 +416,7 @@ class KrmalekProvider : MainAPI() {
         if (emitted == 0 && depth < 1) {
             val nested = IFRAME_REGEX.findAll(html)
                 .map { it.groupValues[1].replace("\\/", "/") }
-                .filter { it.startsWith("http") && !it.contains("krmalek.fit") }
+                .filter { it.startsWith("http") && !it.contains("kirmalk.com") }
                 .distinct().toList()
             for (n in nested) {
                 emitted += scrapeEmbed(
