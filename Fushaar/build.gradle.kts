@@ -1,4 +1,4 @@
-version = 1
+version = 2
 
 cloudstream {
     description = "fushaar_abdo provider for CloudStream (fushaar.my / Fushaar)"
