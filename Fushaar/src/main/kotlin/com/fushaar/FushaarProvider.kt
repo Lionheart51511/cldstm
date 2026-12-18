@@ -23,7 +23,7 @@ import java.net.URLEncoder
 
 /**
  * Fushaar (fushaar.my) — inspected live 2026-12-14/15 from raw HTML with
- * curl: WordPress, movies only (every category is /category/aflam/...;
+ * curl: WordPress, movies only (every category is /category/aflamak/...;
  * searching "مسلسل" returns movies; no series/episode structure found),
  * no login, no paywall, no Cloudflare hard gate.
  *
@@ -62,13 +62,13 @@ class FushaarProvider : MainAPI() {
     override val mainPage = mainPageOf(
         "$mainUrl/latest/" to "المضاف حديثًا",
         "$mainUrl/trending/" to "تريند",
-        "$mainUrl/category/aflam/" to "كل الأفلام",
-        "$mainUrl/category/aflam/aflam-agnaby-online/" to "أفلام أجنبية",
-        "$mainUrl/category/aflam/aflam-hindi-online/" to "أفلام هندية",
-        "$mainUrl/category/aflam/aflam-asyawi-online/" to "أفلام آسيوية",
-        "$mainUrl/category/aflam/aflam-turki-online/" to "أفلام تركية",
-        "$mainUrl/category/aflam/aflam-modablaga-online/" to "أفلام مدبلجة",
-        "$mainUrl/category/aflam/aflam-anime-cartoon/" to "أنيمي وكرتون",
+        "$mainUrl/category/aflamak/" to "كل الأفلام",
+        "$mainUrl/category/aflamak/aflam-agnaby-online/" to "أفلام أجنبية",
+        "$mainUrl/category/aflamak/aflam-hindi-online/" to "أفلام هندية",
+        "$mainUrl/category/aflamak/aflam-asyawi-online/" to "أفلام آسيوية",
+        "$mainUrl/category/aflamak/aflam-turki-online/" to "أفلام تركية",
+        "$mainUrl/category/aflamak/aflam-modablaga-online/" to "أفلام مدبلجة",
+        "$mainUrl/category/aflamak/aflam-anime-cartoon/" to "أنيمي وكرتون",
     )
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
@@ -140,7 +140,7 @@ class FushaarProvider : MainAPI() {
                 ?.takeIf { it.isNotEmpty() }
             ?: document.selectFirst("meta[property=og:description]")
                 ?.attr("content")?.trim()?.takeIf { it.isNotEmpty() }
-        val tags: List<String> = document.select("a[href*=/category/aflam/]")
+        val tags: List<String> = document.select("a[href*=/category/aflamak/]")
             .map { el: Element -> el.text().trim() }
             .filter { it.isNotEmpty() && !YEAR_REGEX.containsMatchIn(it) }
             .distinct()
