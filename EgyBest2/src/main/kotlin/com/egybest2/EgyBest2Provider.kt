@@ -26,7 +26,7 @@ import org.jsoup.nodes.Element
 import java.net.URLEncoder
 
 /**
- * EgyBest2 (egybeest.com) — inspected live 2026-12-13; same template/resolve flow as EgyDead, verified with curl, raw HTML accessible.
+ * EgyBest2 (ayjybist.net) — inspected live 2026-12-13; same template/resolve flow as EgyDead, verified with curl, raw HTML accessible.
  *
  * - Cards: a.show-card > img (poster src) + p.title + span.categ + span.ep.
  * - Detail URLs: /film/<slug> movies, /episode/<slug>, /season/<slug>,
@@ -39,7 +39,7 @@ import java.net.URLEncoder
  *   Verified end-to-end with curl before writing this.
  */
 class EgyBest2Provider : MainAPI() {
-    override var mainUrl = "https://egybeest.com"
+    override var mainUrl = "https://ayjybist.net"
     override var name = "egybest_2_abdo"
     override var lang = "ar"
     override val hasMainPage = true
@@ -500,7 +500,7 @@ class EgyBest2Provider : MainAPI() {
                 }.getOrNull() ?: return 0
                 val finalUrl: String = resolved.url
                 if (resolved.code !in 200..299 ||
-                    finalUrl.contains("egybeest.com")
+                    finalUrl.contains("ayjybist.net")
                 ) return 0
                 val fid = fileIdOf(finalUrl)
                 if (fid != null && fid in succeededIds) return 0
@@ -613,7 +613,7 @@ class EgyBest2Provider : MainAPI() {
             val nested = Regex("""<iframe[^>]+src=["']([^"']+)["']""")
                 .findAll(html)
                 .map { it.groupValues[1].replace("\\/", "/") }
-                .filter { it.startsWith("http") && !it.contains("egybeest.com") }
+                .filter { it.startsWith("http") && !it.contains("ayjybist.net") }
                 .distinct().toList()
             for (n in nested) {
                 scrapeEmbed(
