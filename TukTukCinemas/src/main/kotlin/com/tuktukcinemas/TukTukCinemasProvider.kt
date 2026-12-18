@@ -32,14 +32,13 @@ import java.net.URL
 import java.net.URLEncoder
 
 /**
- * TukTukCinemas (https://www.tuktukcinemas.com) — WordPress, inspected
- * live 2026-12-15.
+ * TukTukCinemas (https://tuktukcinema.top) — WordPress, inspected
+ * live 2026-12-15; domain moved to tuktukcinema.top, re-verified 2026-12-18 (REST open, same category ids, HTML still CF-challenged).
  *
  * - HTML pages sit behind a Cloudflare challenge (403 "Just a moment...",
  *   Cf-Mitigated: challenge) for plain HTTP clients, in every www/non-www
  *   and http/https variant. Old domains tuktukcinma.com, tuktukcima.com
- *   and tuktukhd.com all redirect to www.tuktukcinemas.com, so this is the
- *   live canonical domain.
+ *   and tuktukhd.com redirected to the old www.tuktukcinemas.com.
  * - The WP REST API is NOT challenged: /wp-json/wp/v2/posts,
  *   /categories, search and tags all return 200 JSON. Browsing, search,
  *   detail and episode grouping therefore run on REST (category ids and
@@ -59,7 +58,7 @@ import java.net.URLEncoder
  * - No +18 section exists in the verified category list; none is exposed.
  */
 class TukTukCinemasProvider : MainAPI() {
-    override var mainUrl = "https://www.tuktukcinemas.com"
+    override var mainUrl = "https://tuktukcinema.top"
     override var name = "tuktukcinemas_abdo"
     override var lang = "ar"
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries, TvType.Anime)
