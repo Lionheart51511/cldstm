@@ -13,7 +13,7 @@ import java.net.URLEncoder
  * TopCinema (توب سينما), substitute for HalaCima (halacima.media
  * returns Cloudflare 530, halacima.watch does not answer, the other
  * halacima.* domains are parked/for sale). Verified live 2026-12-15:
- * topcinema.cam/.ink 301 -> https://topcineema.com/ (WordPress,
+ * topcinema.cam/.ink 301 -> https://topcineema.co/ (WordPress,
  * theme movies2023).
  * - Cards: div.Small--Box > a[href][title], poster img[data-src]
  *   (src is a cover.jpg placeholder), h3.title. Home slider cards
@@ -51,7 +51,7 @@ import java.net.URLEncoder
  *   the watch servers by file code.
  */
 class TopCinemaProvider : MainAPI() {
-    override var mainUrl = "https://topcineema.com"
+    override var mainUrl = "https://topcineema.co"
     override var name = "topcinema_abdo"
     override var lang = "ar"
     override val hasMainPage = true
@@ -510,7 +510,7 @@ class TopCinemaProvider : MainAPI() {
         if (emitted == 0) {
             val nested = IFRAME_REGEX.findAll(html)
                 .map { it.groupValues[1] }
-                .filter { it.startsWith("http") && !it.contains("topcineema.com") }
+                .filter { it.startsWith("http") && !it.contains("topcineema.co") }
                 .distinct().toList()
             for (n in nested) {
                 emitted += scrapeEmbed(
