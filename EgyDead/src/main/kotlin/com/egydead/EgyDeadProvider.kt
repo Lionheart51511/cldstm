@@ -26,7 +26,7 @@ import org.jsoup.nodes.Element
 import java.net.URLEncoder
 
 /**
- * EgyDead (egydeead.net) — inspected live Dec 2026, raw HTML accessible.
+ * EgyDead (ayjydyd.net) — inspected live Dec 2026, raw HTML accessible.
  *
  * - Cards: a.show-card > img (poster src) + p.title + span.categ + span.ep.
  * - Detail URLs: /post/<slug> movies, /episode/<slug>, /season/<slug>,
@@ -39,7 +39,7 @@ import java.net.URLEncoder
  *   Verified end-to-end with curl before writing this.
  */
 class EgyDeadProvider : MainAPI() {
-    override var mainUrl = "https://egydeead.net"
+    override var mainUrl = "https://ayjydyd.net"
     override var name = "egydead_abdo"
     override var lang = "ar"
     override val hasMainPage = true
