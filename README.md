@@ -5,7 +5,6 @@
 | الإضافة | الموقع | الحالة على جهاز المستخدم |
 |---|---|---|
 | egybesttv_abdo | egybesttv.net | نسخة 3 (جودات منفصلة + إعادة تسمية) — بانتظار تجربة المستخدم على الجهاز |
-| cimanowtv_abdo | cimanow.cc | نسخة 8 (إعادة تسمية + جودات منفصلة) — تصفح فقط، التشغيل محجوب ببوابة الموقع |
 | egydead_abdo | egydeead.net | نسخة 12 (جودات منفصلة) — بانتظار تجربة المستخدم على الجهاز |
 | mycima_abdo | vid.mycima.cc | نسخة 2 (جودات منفصلة) — بانتظار تجربة المستخدم على الجهاز |
 | qfilm_abdo | a.qfilm.tv | نسخة 2 (جودات منفصلة + مصادر تحميل) — بانتظار تجربة المستخدم على الجهاز |
@@ -60,9 +59,7 @@ https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/repo.json
 | abdo_aflamhd | aflamhd.com | نسخة 1 — التشغيل غير مؤكد، بانتظار تجربة الجهاز |
 | abdo_arabictoons | arabic-toons.com | نسخة 1 — بانتظار تجربة الجهاز |
 | abdo_cinmawatch | cinma.watch | نسخة 1 — التشغيل غير مؤكد، بانتظار تجربة الجهاز |
-| abdo_hindyo | hindyo.com | نسخة 1 — بانتظار تجربة الجهاز |
 | abdo_shofha | w.shofha.tv | نسخة 1 — بانتظار تجربة الجهاز |
-| abdo_onlinewrestling | online-wrestling.info | نسخة 1 — بانتظار تجربة الجهاز |
 | abdo_shahidflix | shahidflix.com | نسخة 1 — بانتظار تجربة الجهاز |
 | abdo_larozatv | larozatv.com | نسخة 1 — بانتظار تجربة الجهاز |
 | abdo_shooflive | shooflive.watch | نسخة 1 — بانتظار تجربة الجهاز |
