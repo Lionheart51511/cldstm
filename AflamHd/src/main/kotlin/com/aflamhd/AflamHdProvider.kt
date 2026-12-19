@@ -212,9 +212,12 @@ class AflamHdProvider : MainAPI() {
         callback: (ExtractorLink) -> Unit,
         seen: MutableSet<String>
     ): Int {
-        val html = runCatching { app.get(embed, referer = enc(referer)).text }
-            .getOrNull() ?: return 0
+        val resp = runCatching { app.get(embed, referer = enc(referer)) }.getOrNull()
+            ?: run { debugLog += "$label embedFetch=fail"; return 0 }
+        debugLog += "$label embed=${resp.code}"
+        val html = resp.text
         var emitted = scrapeHtml(label, html, embed, qualityHint, callback, seen)
+        if (emitted == 0) emitted += followVsSrc(label, html, embed, qualityHint, callback, seen)
         if (emitted == 0 && embed.lowercase().contains("streamtape")) {
             // The real get_video URL is built by the robotlink
             // innerHTML assignment: prefix + ('x....').substring(n)...
@@ -247,6 +250,47 @@ class AflamHdProvider : MainAPI() {
             }
         }
         if (emitted > 0) debugLog += "$label streams=$emitted"
+        return emitted
+    }
+
+
+    /** vidsrc-style chain (player.aflamhd.com): embed page carries
+     *  data-api="/vs_src.php?..." -> JSON {"src": inner embed} ->
+     *  inner CFG.playerUrl/metaApi -> player page. Verified by curl
+     *  2026-12-19 to the player step, which answered 403 "Session
+     *  expired" to non-browser requests; each step is logged to
+     *  DEBUG so the device test names exactly where it stops. */
+    private suspend fun followVsSrc(
+        label: String, html: String, embed: String, qualityHint: Int,
+        callback: (ExtractorLink) -> Unit, seen: MutableSet<String>
+    ): Int {
+        val api = Regex("""data-api="([^"]+)"""").find(html)?.groupValues?.get(1)
+            ?.replace("&amp;", "&") ?: return 0
+        val origin = Regex("""^(https?://[^/]+)""").find(embed)?.groupValues?.get(1) ?: return 0
+        val apiUrl = if (api.startsWith("http")) api else origin + api
+        val srcResp = runCatching { app.get(apiUrl, referer = enc(embed)) }.getOrNull()
+            ?: run { debugLog += "$label vsSrc=fail"; return 0 }
+        debugLog += "$label vsSrc=${srcResp.code}"
+        val inner = Regex(""""src"\s*:\s*"([^"]+)"""").find(srcResp.text)
+            ?.groupValues?.get(1)?.replace("\\/", "/") ?: return 0
+        val innerResp = runCatching { app.get(inner, referer = enc(embed)) }.getOrNull()
+            ?: run { debugLog += "$label inner=fail"; return 0 }
+        debugLog += "$label inner=${innerResp.code}"
+        var emitted = scrapeHtml(label, innerResp.text, inner, qualityHint, callback, seen)
+        val playerPath = Regex(""""playerUrl"\s*:\s*"([^"]+)"""").find(innerResp.text)
+            ?.groupValues?.get(1)?.replace("\\u0026", "&")?.replace("\\/", "/")
+        if (emitted == 0 && playerPath != null) {
+            val innerOrigin = Regex("""^(https?://[^/]+)""").find(inner)?.groupValues?.get(1).orEmpty()
+            val playerUrl = if (playerPath.startsWith("http")) playerPath else innerOrigin + playerPath
+            val playerResp = runCatching { app.get(playerUrl, referer = enc(inner)) }.getOrNull()
+            if (playerResp == null) {
+                debugLog += "$label player=fail"
+            } else {
+                debugLog += "$label player=${playerResp.code}" +
+                    if (playerResp.text.contains("Session expired")) "(expired)" else ""
+                emitted += scrapeHtml(label, playerResp.text, playerUrl, qualityHint, callback, seen)
+            }
+        }
         return emitted
     }
 
