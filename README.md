@@ -47,3 +47,22 @@ https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/repo.json
 | krmalek_abdo | krmalek.fit (بديل هلا تيوب الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
 | shahiidanime_abdo | shahiid-anime.net (بديل أنيميات الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
 | stardima_abdo | stardima.com (بديل أوك أنمي الميت) | نسخة 1 — بانتظار تجربة المستخدم على الجهاز |
+| abdo_txcima | 1xb.txcima.com | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_watanflix | watanflix.com | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_krmzi | krmzi.org | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_ristoanime | ristoanime.cc | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_yaflam | m.yaflam.com | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_cartoon4arab | cartoon4arab.com | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_aradramatv | aradramatv.cc | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_dramacafe | dramacafe.co | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_cimastream | cimastream.live | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_alooytv | alooytv.tv | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_aflamhd | aflamhd.com | نسخة 1 — التشغيل غير مؤكد، بانتظار تجربة الجهاز |
+| abdo_arabictoons | arabic-toons.com | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_cinmawatch | cinma.watch | نسخة 1 — التشغيل غير مؤكد، بانتظار تجربة الجهاز |
+| abdo_hindyo | hindyo.com | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_shofha | w.shofha.tv | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_onlinewrestling | online-wrestling.info | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_shahidflix | shahidflix.com | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_larozatv | larozatv.com | نسخة 1 — بانتظار تجربة الجهاز |
+| abdo_shooflive | shooflive.watch | نسخة 1 — بانتظار تجربة الجهاز |
