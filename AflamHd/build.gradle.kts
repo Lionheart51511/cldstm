@@ -1,4 +1,4 @@
-version = 1
+version = 2
 
 cloudstream {
     description = "abdo_aflamhd provider for CloudStream (aflamhd.com, cimaflash substitute)"
