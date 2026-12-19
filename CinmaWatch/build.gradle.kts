@@ -1,4 +1,4 @@
-version = 1
+version = 2
 
 cloudstream {
     description = "abdo_cinmawatch provider for CloudStream (cinma.watch / CimaGo+)"
