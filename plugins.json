@@ -1,0 +1,948 @@
+[
+    {
+        "fileHash": "sha256-6424f7e17637296a4b78b880f6ff76b3177c69d1e4d84ad35daba3a3125e418c",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 45398,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_aflamhd"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 2,
+        "internalName": "abdo_aflamhd",
+        "description": "abdo_aflamhd provider for CloudStream (aflamhd.com, cimaflash substitute)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_aflamhd.cs3",
+        "name": "abdo_aflamhd"
+    },
+    {
+        "fileHash": "sha256-0abbedfacc059d55fd77cac461698b43823e2a03137d4b2d43858d4a71342aaf",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 44275,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_alooytv"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 2,
+        "internalName": "abdo_alooytv",
+        "description": "abdo_alooytv provider for CloudStream (ilooytv.ink -> ab.ilooytv.xyz)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_alooytv.cs3",
+        "name": "abdo_alooytv"
+    },
+    {
+        "fileHash": "sha256-81291a670f1b3d79fca1cc9e5cfd13ef922e129fc2ce7590c00cfe297d3dd3fe",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 52502,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_arabictoons"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "abdo_arabictoons",
+        "description": "abdo_arabictoons provider for CloudStream (arabic-toons.com / Arabic-Toons)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_arabictoons.cs3",
+        "name": "abdo_arabictoons"
+    },
+    {
+        "fileHash": "sha256-1f64641839b0ef342b1fac5e4a4048e5923b662d2cd731ba9816907a4f08705c",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 44633,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_aradramatv"
+        ],
+        "tvTypes": [
+            "TvSeries",
+            "Movie"
+        ],
+        "version": 1,
+        "internalName": "abdo_aradramatv",
+        "description": "AradramaTv provider for CloudStream (aradramatv.cc)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_aradramatv.cs3",
+        "name": "abdo_aradramatv"
+    },
+    {
+        "fileHash": "sha256-0c43d51900e4b3e97f7cf69061d0a1b0cdb611561ddfcbbf16cc97027ae8ed22",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 40910,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_cartoon4arab"
+        ],
+        "tvTypes": [
+            "Anime",
+            "Movie"
+        ],
+        "version": 1,
+        "internalName": "abdo_cartoon4arab",
+        "description": "Cartoon4Arab provider for CloudStream (cartoon4arab.com)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_cartoon4arab.cs3",
+        "name": "abdo_cartoon4arab"
+    },
+    {
+        "fileHash": "sha256-acad2acaed922524b7f98260c72cf76d96540b2e3670d79f4dee6786364f2a28",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 42055,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_cimastream"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "abdo_cimastream",
+        "description": "CimaStream (CimaLight) provider for CloudStream (cimastream.live)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_cimastream.cs3",
+        "name": "abdo_cimastream"
+    },
+    {
+        "fileHash": "sha256-9bf45d4c39fb9f53ed43581a88190d1334dd25d39445ef4f851d40bad03c4bba",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 52969,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_cinmawatch"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 2,
+        "internalName": "abdo_cinmawatch",
+        "description": "abdo_cinmawatch provider for CloudStream (cinma.watch / CimaGo+)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_cinmawatch.cs3",
+        "name": "abdo_cinmawatch"
+    },
+    {
+        "fileHash": "sha256-672330253c989aa448cdbcfdfae2ff9a6c70ceaca6356854ef7074105fddde7c",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 43608,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_dramacafe"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "abdo_dramacafe",
+        "description": "DramaCafe provider for CloudStream (dramacafe.co)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_dramacafe.cs3",
+        "name": "abdo_dramacafe"
+    },
+    {
+        "fileHash": "sha256-26f3cdfa338ebca17f43993cb836881b0509d01c49ef7e2b3e551b27b2022b43",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 40876,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_krmzi"
+        ],
+        "tvTypes": [
+            "TvSeries",
+            "Movie"
+        ],
+        "version": 1,
+        "internalName": "abdo_krmzi",
+        "description": "abdo_krmzi provider for CloudStream (krmzi.org / Krmzi)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_krmzi.cs3",
+        "name": "abdo_krmzi"
+    },
+    {
+        "fileHash": "sha256-a373ec6da7ad3817f9116efa4cb5c94bca94f703d6a3255b4fa8b92fbe5b62ce",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 45321,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_larozatv"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "abdo_larozatv",
+        "description": "abdo_larozatv provider for CloudStream (larozatv.com)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_larozatv.cs3",
+        "name": "abdo_larozatv"
+    },
+    {
+        "fileHash": "sha256-799b7dbdc90cf8f06fa9c91f3ad9d6ba5f5d94e05fdce664cbb34eecdc7f78da",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 42110,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_ristoanime"
+        ],
+        "tvTypes": [
+            "Anime",
+            "Movie"
+        ],
+        "version": 1,
+        "internalName": "abdo_ristoanime",
+        "description": "RistoAnime provider for CloudStream (ristoanime.cc)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_ristoanime.cs3",
+        "name": "abdo_ristoanime"
+    },
+    {
+        "fileHash": "sha256-90962c20c551cc47423306385a288011c48875879d9d6879c9b80cd124ab4c09",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 45006,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_shahidflix"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "abdo_shahidflix",
+        "description": "abdo_shahidflix provider for CloudStream (shahidflix.com)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_shahidflix.cs3",
+        "name": "abdo_shahidflix"
+    },
+    {
+        "fileHash": "sha256-19b510a14964522e8b99b9d664e4b7802b9c12ee1ae9d35a1eb456c86af96e48",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 52891,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_shofha"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "abdo_shofha",
+        "description": "abdo_shofha provider for CloudStream (w.shofha.tv / Shofha TV)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_shofha.cs3",
+        "name": "abdo_shofha"
+    },
+    {
+        "fileHash": "sha256-e6e229a79c72b44367606f8c937ad5a041999d3019b10f69ab906b77211d62fb",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 44413,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_shooflive"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "abdo_shooflive",
+        "description": "abdo_shooflive provider for CloudStream (shooflive.watch)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_shooflive.cs3",
+        "name": "abdo_shooflive"
+    },
+    {
+        "fileHash": "sha256-630f5ed272f4f05776c5f11189e08189f05a037cf407c353c9597ce465984719",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 40814,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_txcima"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "abdo_txcima",
+        "description": "abdo_txcima provider for CloudStream (1xb.txcima.com / TxCima)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_txcima.cs3",
+        "name": "abdo_txcima"
+    },
+    {
+        "fileHash": "sha256-b156eb1429ea88e035418e0a9bf31be1efb09c59c311df0572165842278fc7c8",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 39366,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_watanflix"
+        ],
+        "tvTypes": [
+            "TvSeries",
+            "Movie"
+        ],
+        "version": 1,
+        "internalName": "abdo_watanflix",
+        "description": "abdo_watanflix provider for CloudStream (watanflix.com / WatanFlix)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_watanflix.cs3",
+        "name": "abdo_watanflix"
+    },
+    {
+        "fileHash": "sha256-36ec4594633bcf76357e34941e9ca3e8f263472b39f662365b941cd070ba7cf9",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 40537,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "abdo_yaflam"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "abdo_yaflam",
+        "description": "abdo_yaflam provider for CloudStream (m.yaflam.com / Yaflam)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/abdo_yaflam.cs3",
+        "name": "abdo_yaflam"
+    },
+    {
+        "fileHash": "sha256-2d3ba7924ef17d0f10449a977f6500cc93580e3760eef1d3607f8d309a218666",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 52349,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "aflaam_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 3,
+        "internalName": "aflaam_abdo",
+        "description": "Aflaam provider for CloudStream (aflaam.com)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/aflaam_abdo.cs3",
+        "name": "aflaam_abdo"
+    },
+    {
+        "fileHash": "sha256-b04b88c47b83ae0a3de9e1f43c6548d6384f5548d4c2d8467f3802b9f35c0918",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 47524,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "akwam_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "akwam_abdo",
+        "description": "akwam_abdo provider for CloudStream (akwam.ss / Akwam)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/akwam_abdo.cs3",
+        "name": "akwam_abdo"
+    },
+    {
+        "fileHash": "sha256-b13f48be57c75715d3a44ca6de0e717f4897a7b21dc9cc94cc50dc09bc399c8c",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 55964,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "anime4up_abdo"
+        ],
+        "tvTypes": [
+            "Anime",
+            "AnimeMovie"
+        ],
+        "version": 2,
+        "internalName": "anime4up_abdo",
+        "description": "Anime4up provider for CloudStream (anime4up.moe)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/anime4up_abdo.cs3",
+        "name": "anime4up_abdo"
+    },
+    {
+        "fileHash": "sha256-937a5cfce71fabec86a2086b467924c107f53c1e5c2364eba1bd5243d0eb8a4f",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 42784,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "arabflix_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "arabflix_abdo",
+        "description": "arabflix_abdo provider for CloudStream (ser.3rbflix.tv / \u0639\u0631\u0628 \u0641\u0644\u0643\u0633)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/arabflix_abdo.cs3",
+        "name": "arabflix_abdo"
+    },
+    {
+        "fileHash": "sha256-92efe77be1b9a525edec50590eb6f11d0cc4456aabb44daee933fc36e40249b4",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 57005,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "arablionz_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 2,
+        "internalName": "arablionz_abdo",
+        "description": "ArabLionz provider for CloudStream (arablionz.cam)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/arablionz_abdo.cs3",
+        "name": "arablionz_abdo"
+    },
+    {
+        "fileHash": "sha256-bef57e1ac0257bd3de8617b27d370fbcfb4f125ba3a0fe59c62300ae5c2b05a9",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 68014,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "arabseed_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 4,
+        "internalName": "arabseed_abdo",
+        "description": "arabseed_abdo provider for CloudStream (myseed.sbs / ArabSeed)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/arabseed_abdo.cs3",
+        "name": "arabseed_abdo"
+    },
+    {
+        "fileHash": "sha256-4e45863f1d15da6506b520348af63f618ce313ac7f2395762b8863e3f02a2c2c",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 49515,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "cima4u_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "cima4u_abdo",
+        "description": "Cima4U provider for CloudStream (c4u.top)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/cima4u_abdo.cs3",
+        "name": "cima4u_abdo"
+    },
+    {
+        "fileHash": "sha256-3e6cae458b583755d9939c3747bdf319a5efee71852f9ba5b819b46dc61ca40e",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 42389,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "cimaclub_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "cimaclub_abdo",
+        "description": "CimaClub provider for CloudStream (w.cimacub.com)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/cimaclub_abdo.cs3",
+        "name": "cimaclub_abdo"
+    },
+    {
+        "fileHash": "sha256-312ca00da96d93cc775429baed5edd405bc6f40e8ee43dda7a3d2de97d23fb3f",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 46123,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "cimawbas_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "cimawbas_abdo",
+        "description": "cimawbas_abdo provider for CloudStream (cimawbas.co / \u0633\u064a\u0645\u0627 \u0648\u0628\u0633)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/cimawbas_abdo.cs3",
+        "name": "cimawbas_abdo"
+    },
+    {
+        "fileHash": "sha256-8a685752ef21fa291595083e11fa320c2df976cad9fc0be39f5037dc006adad3",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 44634,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "cinemalek_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "cinemalek_abdo",
+        "description": "cinemalek_abdo provider for CloudStream (cimaleek.my / CinemaLek \u0633\u064a\u0645\u0627 \u0644\u064a\u0643)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/cinemalek_abdo.cs3",
+        "name": "cinemalek_abdo"
+    },
+    {
+        "fileHash": "sha256-f930d69aa098269bc23c4beae729f9c208ea5ad590c8e5cf22fdfc5ea4668874",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 70572,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "egybest_2_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 6,
+        "internalName": "egybest_2_abdo",
+        "description": "EgyBest2 provider for CloudStream (egybest1.net)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/egybest_2_abdo.cs3",
+        "name": "egybest_2_abdo"
+    },
+    {
+        "fileHash": "sha256-88c5ee6cfcbedac370d937c5406b410b806a0321e6d193cfc45a265438a80660",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 36852,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "egybesttv_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 5,
+        "internalName": "egybesttv_abdo",
+        "description": "egybesttv_abdo provider for CloudStream (egybesttv.net)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/egybesttv_abdo.cs3",
+        "name": "egybesttv_abdo"
+    },
+    {
+        "fileHash": "sha256-54bc2d6a89a344232e6ca0bbf331d217fceba05eac709afc213d47d9fa3817d1",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 48841,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "egydead_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 16,
+        "internalName": "egydead_abdo",
+        "description": "egydead_abdo provider for CloudStream (egydead1.net)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/egydead_abdo.cs3",
+        "name": "egydead_abdo"
+    },
+    {
+        "fileHash": "sha256-823cc2e73bd3082384ef459a5c0d863cf0cd104558818635b448fabdab7d0a00",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 55696,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "faselhd_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 3,
+        "internalName": "faselhd_abdo",
+        "description": "FaselHD (faselhd.online) \u2014 Arabic movies, series and anime with Arabic subtitles. Qualities limited to 360/480/720 with a marked fallback when only higher renditions exist.",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/faselhd_abdo.cs3",
+        "name": "faselhd_abdo"
+    },
+    {
+        "fileHash": "sha256-f66c5f02e6c4280a17da95f014e0a2142f9c821d9b0d98bdbae7693c528ba8d6",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 41478,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "fushaar_abdo"
+        ],
+        "tvTypes": [
+            "Movie"
+        ],
+        "version": 2,
+        "internalName": "fushaar_abdo",
+        "description": "fushaar_abdo provider for CloudStream (fushaar.my / Fushaar)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/fushaar_abdo.cs3",
+        "name": "fushaar_abdo"
+    },
+    {
+        "fileHash": "sha256-52f11d1c51b028e4fb1eb9a8eb260928ccc39b741f888f267c4bf34e2cdd8edb",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 46643,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "krmalek_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 2,
+        "internalName": "krmalek_abdo",
+        "description": "krmalek_abdo provider for CloudStream (maz.kirmalk.com / \u0643\u0631\u0645\u0627\u0644\u0643)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/krmalek_abdo.cs3",
+        "name": "krmalek_abdo"
+    },
+    {
+        "fileHash": "sha256-546671d2f9c189e1b6549e2ff5e114207786f16a69b3ad9c6644699b0808da1c",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 56320,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "lodynet_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 2,
+        "internalName": "lodynet_abdo",
+        "description": "LodyNet provider for CloudStream (lodynet.top)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/lodynet_abdo.cs3",
+        "name": "lodynet_abdo"
+    },
+    {
+        "fileHash": "sha256-0fd4022724c506b130e52edaee0dcaa2fb4383d8e330cdb5a5894a4c8db4069f",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 48828,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "movizland_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 5,
+        "internalName": "movizland_abdo",
+        "description": "MoviZland provider for CloudStream (movizland.show)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/movizland_abdo.cs3",
+        "name": "movizland_abdo"
+    },
+    {
+        "fileHash": "sha256-e800907a65b84a6b765ca5c137a35548511aec0739acecff26d115a2f8828c7a",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 43011,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "moviztime_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 3,
+        "internalName": "moviztime_abdo",
+        "description": "moviztime_abdo provider for CloudStream (moviztime.biz / \u0648\u0642\u062a \u0627\u0644\u0623\u0641\u0644\u0627\u0645)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/moviztime_abdo.cs3",
+        "name": "moviztime_abdo"
+    },
+    {
+        "fileHash": "sha256-9c7a772594edff1d8a5648117589c5a338d43c8c9cc81d114481a39af118bc5c",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 41956,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "mycima_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 4,
+        "internalName": "mycima_abdo",
+        "description": "mycima_abdo provider for CloudStream (vid.mycima.cc)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/mycima_abdo.cs3",
+        "name": "mycima_abdo"
+    },
+    {
+        "fileHash": "sha256-2b69932148f8651faf695e425ae8519ab451e5131310f96e7f1e6ea36494f9a3",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 49841,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "qfilm_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "Anime"
+        ],
+        "version": 4,
+        "internalName": "qfilm_abdo",
+        "description": "QFilm provider for CloudStream (a.qfilm.tv)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/qfilm_abdo.cs3",
+        "name": "qfilm_abdo"
+    },
+    {
+        "fileHash": "sha256-2d97040b411c56f94a160d11540026bc8b026b1a37831a897e41be014963e81a",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 40190,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "qissateshq_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "qissateshq_abdo",
+        "description": "qissateshq_abdo provider for CloudStream (qeseh.net / \u0642\u0635\u0629 \u0639\u0634\u0642)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/qissateshq_abdo.cs3",
+        "name": "qissateshq_abdo"
+    },
+    {
+        "fileHash": "sha256-8696b826518886d488d04199cc92558f53d23c53b1ab184975a9d22829eba40f",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 53945,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "shahid4u_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 3,
+        "internalName": "shahid4u_abdo",
+        "description": "shahid4u_abdo provider for CloudStream (shahid4u2.net / Shahid4u)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/shahid4u_abdo.cs3",
+        "name": "shahid4u_abdo"
+    },
+    {
+        "fileHash": "sha256-5cc78cc6610f46e7a9dac9951979fd7c0a57718c70c1cde9ad661cd23d4156a0",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 51910,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "shahiidanime_abdo"
+        ],
+        "tvTypes": [
+            "Anime",
+            "AnimeMovie"
+        ],
+        "version": 1,
+        "internalName": "shahiidanime_abdo",
+        "description": "shahiidanime_abdo provider for CloudStream (shahiid-anime.net / Shahiid Anime)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/shahiidanime_abdo.cs3",
+        "name": "shahiidanime_abdo"
+    },
+    {
+        "fileHash": "sha256-98b54879590089113c7bd174fbc18257ada6e31ae026d40f65ecd12b95d48a02",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 54921,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "stardima_abdo"
+        ],
+        "tvTypes": [
+            "Anime",
+            "AnimeMovie"
+        ],
+        "version": 1,
+        "internalName": "stardima_abdo",
+        "description": "stardima_abdo provider for CloudStream (www.stardima.com / StarDima \u0633\u062a\u0627\u0631\u062f\u064a\u0645\u0627)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/stardima_abdo.cs3",
+        "name": "stardima_abdo"
+    },
+    {
+        "fileHash": "sha256-a0290ec055239708614a42e28eb840c57f4e02bd8018ad7f44ce2643488f7fb0",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 51912,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "topcinema_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 3,
+        "internalName": "topcinema_abdo",
+        "description": "topcinema_abdo provider for CloudStream (topcineema.guru / TopCinema)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/topcinema_abdo.cs3",
+        "name": "topcinema_abdo"
+    },
+    {
+        "fileHash": "sha256-a449d2a4800904297cee336bd0465056bad7489ffb32de4e440b00f5be8a9546",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 45849,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "tuktukcinemas_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 2,
+        "internalName": "tuktukcinemas_abdo",
+        "description": "TukTukCinemas (tuktukcinema.top) \u2014 Arabic movies, series and anime. Qualities limited to 360/480/720 with a marked fallback when only higher renditions exist.",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/tuktukcinemas_abdo.cs3",
+        "name": "tuktukcinemas_abdo"
+    },
+    {
+        "fileHash": "sha256-1e7c69f19359bee7713d43a60ae093caf51c067c36c1174057f7ffae2079ffd6",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 44657,
+        "status": 3,
+        "language": "en",
+        "authors": [
+            "vidbox_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 3,
+        "internalName": "vidbox_abdo",
+        "description": "VidBox provider for CloudStream (vidbox.cx)",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/vidbox_abdo.cs3",
+        "name": "vidbox_abdo"
+    },
+    {
+        "fileHash": "sha256-ed40a07882054f2679384837dc23163f74830043627f64d843bf903086b78e70",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/Lionheart51511/cldstm",
+        "fileSize": 50951,
+        "status": 3,
+        "language": "ar",
+        "authors": [
+            "wecima_abdo"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "wecima_abdo",
+        "description": "wecima_abdo provider for CloudStream (WeCima \u2014 wecima.beauty mirror; weciema.net is Cloudflare-challenge gated). Qualities limited to 360/480/720 with a marked fallback when only higher renditions exist.",
+        "url": "https://raw.githubusercontent.com/Lionheart51511/cldstm/builds/wecima_abdo.cs3",
+        "name": "wecima_abdo"
+    }
+]
