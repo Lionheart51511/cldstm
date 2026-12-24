@@ -1,7 +1,7 @@
-version = 4
+version = 5
 
 cloudstream {
-    description = "MoviZland provider for CloudStream (movizland.tv)"
+    description = "MoviZland provider for CloudStream (movizland.show)"
     authors = listOf("movizland_abdo")
     status = 3
     tvTypes = listOf("Movie", "TvSeries", "Anime")
