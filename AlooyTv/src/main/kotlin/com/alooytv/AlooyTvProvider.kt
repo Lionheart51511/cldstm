@@ -29,7 +29,7 @@ import java.net.URLEncoder
  *   quality undeclared -> labeled fallback.
  */
 class AlooyTvProvider : MainAPI() {
-    override var mainUrl = "https://q.alooytv19.xyz"
+    override var mainUrl = "https://ab.ilooytv.xyz"
     override var name = "abdo_alooytv"
     override var lang = "ar"
     override val hasMainPage = true
@@ -41,15 +41,15 @@ class AlooyTvProvider : MainAPI() {
     private suspend fun base(): String {
         resolvedBase?.let { return it }
         val found = runCatching {
-            val html = app.get("https://alooytv.tv/go/", referer = enc("https://alooytv.tv/moshahada/")).text
-            Regex("""https://q\.alooytv\d+\.xyz""").find(html)?.value
+            val html = app.get("https://ilooytv.ink/", referer = enc("https://ilooytv.ink/")).text
+            Regex("""https://[a-z]+\.ilooytv\.xyz""").find(html)?.value
         }.getOrNull() ?: mainUrl
         resolvedBase = found
         return found
     }
 
     private fun rewrite(url: String, base: String): String =
-        url.replace(Regex("""https://q\.alooytv\d+\.xyz"""), base)
+        url.replace(Regex("""https://(?:q\.alooytv\d+|[a-z]+\.ilooytv)\.xyz"""), base)
 
     override val mainPage = mainPageOf(
         "$mainUrl/tv-series.html" to "المسلسلات",
