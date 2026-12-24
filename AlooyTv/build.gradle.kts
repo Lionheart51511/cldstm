@@ -1,7 +1,7 @@
-version = 1
+version = 2
 
 cloudstream {
-    description = "abdo_alooytv provider for CloudStream (alooytv.tv -> q.alooytv19.xyz)"
+    description = "abdo_alooytv provider for CloudStream (ilooytv.ink -> ab.ilooytv.xyz)"
     authors = listOf("abdo_alooytv")
     status = 3
     tvTypes = listOf("Movie", "TvSeries", "Anime")
