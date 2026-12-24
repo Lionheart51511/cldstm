@@ -1,7 +1,7 @@
-version = 2
+version = 3
 
 cloudstream {
-    description = "shahid4u_abdo provider for CloudStream (shiid4u.here / Shahid4u)"
+    description = "shahid4u_abdo provider for CloudStream (shahid4u2.net / Shahid4u)"
     authors = listOf("shahid4u_abdo")
     status = 3
     tvTypes = listOf("Movie", "TvSeries", "Anime")
