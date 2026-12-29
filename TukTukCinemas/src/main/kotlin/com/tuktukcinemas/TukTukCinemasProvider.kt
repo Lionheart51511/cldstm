@@ -32,8 +32,8 @@ import java.net.URL
 import java.net.URLEncoder
 
 /**
- * TukTukCinemas (https://tuktukcinema.top) — WordPress, inspected
- * live 2026-12-15; domain moved to tuktukcinema.top, re-verified 2026-12-18 (REST open, same category ids, HTML still CF-challenged).
+ * TukTukCinemas (https://tuktukcinemas.com) — WordPress, inspected
+ * live 2026-12-15; domain moved to tuktukcinemas.com, re-verified 2026-12-18 (REST open, same category ids, HTML still CF-challenged).
  *
  * - HTML pages sit behind a Cloudflare challenge (403 "Just a moment...",
  *   Cf-Mitigated: challenge) for plain HTTP clients, in every www/non-www
@@ -58,7 +58,7 @@ import java.net.URLEncoder
  * - No +18 section exists in the verified category list; none is exposed.
  */
 class TukTukCinemasProvider : MainAPI() {
-    override var mainUrl = "https://tuktukcinema.top"
+    override var mainUrl = "https://tuktukcinemas.com"
     override var name = "tuktukcinemas_abdo"
     override var lang = "ar"
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries, TvType.Anime)
