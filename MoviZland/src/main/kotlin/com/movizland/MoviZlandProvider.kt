@@ -29,7 +29,7 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 
 /**
- * MoviZland (movizland.show) — inspected 2026-12-13 from raw HTML (curl).
+ * MoviZland (movz.land) — inspected 2026-12-13 from raw HTML (curl).
  *
  * - No login/paywall/Cloudflare gate on home, sections, detail or watch
  *   pages (all 200). NOTE: the WordPress search form target /?s=<q> IS
@@ -62,7 +62,7 @@ import java.net.URLEncoder
  *   1vid/vidspeed embeds yielded real master.m3u8 URLs (verified).
  */
 class MoviZlandProvider : MainAPI() {
-    override var mainUrl = "https://movizland.show"
+    override var mainUrl = "https://movz.land"
     override var name = "movizland_abdo"
     override var lang = "ar"
     override val hasMainPage = true
