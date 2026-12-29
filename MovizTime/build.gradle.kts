@@ -1,7 +1,7 @@
-version = 3
+version = 4
 
 cloudstream {
-    description = "moviztime_abdo provider for CloudStream (moviztime.biz / وقت الأفلام)"
+    description = "moviztime_abdo provider for CloudStream (moviztime.work / وقت الأفلام)"
     authors = listOf("moviztime_abdo")
     status = 3
     tvTypes = listOf("Movie", "TvSeries", "Anime")
