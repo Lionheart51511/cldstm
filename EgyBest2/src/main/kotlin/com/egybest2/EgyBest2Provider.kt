@@ -26,7 +26,7 @@ import org.jsoup.nodes.Element
 import java.net.URLEncoder
 
 /**
- * EgyBest2 (egybeest.live) — inspected live 2026-12-13; same template/resolve flow as EgyDead, verified with curl, raw HTML accessible.
+ * EgyBest2 (egy-beest.cam) — inspected live 2026-12-13; same template/resolve flow as EgyDead, verified with curl, raw HTML accessible.
  *
  * - Cards: a.show-card > img (poster src) + p.title + span.categ + span.ep.
  * - Detail URLs: /film/<slug> movies, /episode/<slug>, /season/<slug>,
@@ -39,7 +39,7 @@ import java.net.URLEncoder
  *   Verified end-to-end with curl before writing this.
  */
 class EgyBest2Provider : MainAPI() {
-    override var mainUrl = "https://egybeest.live"
+    override var mainUrl = "https://egy-beest.cam"
     override var name = "egybest_2_abdo"
     override var lang = "ar"
     override val hasMainPage = true
@@ -500,7 +500,7 @@ class EgyBest2Provider : MainAPI() {
                 }.getOrNull() ?: return 0
                 val finalUrl: String = resolved.url
                 if (resolved.code !in 200..299 ||
-                    finalUrl.contains("egybeest.live")
+                    finalUrl.contains("egy-beest.cam")
                 ) return 0
                 val fid = fileIdOf(finalUrl)
                 if (fid != null && fid in succeededIds) return 0
@@ -534,12 +534,10 @@ class EgyBest2Provider : MainAPI() {
             }
 
             for (link in chosen) probeDownload(link)
-            // Never zero solely because of the filter: if nothing
-            // bucketed and no fallback was buffered, probe the lowest
-            // skipped >720 section once (still within the 8 cap).
-            if (gate.bucketed == 0 && !gate.hasFallback) {
-                skippedHigh.firstOrNull()?.let { probeDownload(it) }
-            }
+            // Quality rule 2026-12-26: delete no quality, so probe the
+            // >720 download sections too; their links are buffered in
+            // the gate and flushed after 360/480/720.
+            for (link in skippedHigh) probeDownload(link)
         } catch (e: Exception) {
             debugLog += "dlExc=" + e.javaClass.simpleName
         }
@@ -613,7 +611,7 @@ class EgyBest2Provider : MainAPI() {
             val nested = Regex("""<iframe[^>]+src=["']([^"']+)["']""")
                 .findAll(html)
                 .map { it.groupValues[1].replace("\\/", "/") }
-                .filter { it.startsWith("http") && !it.contains("egybeest.live") }
+                .filter { it.startsWith("http") && !it.contains("egy-beest.cam") }
                 .distinct().toList()
             for (n in nested) {
                 scrapeEmbed(
@@ -665,23 +663,22 @@ class EgyBest2Provider : MainAPI() {
     private class QualityGate {
         var bucketed = 0
         val emittedBuckets = mutableSetOf<String>()
-        private var fallbackRank = Int.MAX_VALUE
-        private var fallbackLink: ExtractorLink? = null
-        val hasFallback: Boolean get() = fallbackLink != null
+        private val extraLinks = mutableListOf<Pair<Int, ExtractorLink>>()
+        val hasFallback: Boolean get() = extraLinks.isNotEmpty()
 
-        /** rank: actual height if known; unknown/Auto ranks as 761 so a
-         *  possibly-light unknown stream beats a known >760 one. */
+        /** Quality rule 2026-12-26: delete no quality. 360/480/720 are
+         *  emitted first; higher and unknown/Auto links are buffered here
+         *  and flushed after them, higher ascending, unknown last. */
         fun offerFallback(rank: Int, link: ExtractorLink) {
-            if (fallbackLink == null || rank < fallbackRank) {
-                fallbackRank = rank
-                fallbackLink = link
-            }
+            val effectiveRank = if (rank == 761) 10000 else rank
+            if (extraLinks.any { it.second.url == link.url }) return
+            if (extraLinks.any { it.second.name == link.name }) return
+            extraLinks += effectiveRank to link
         }
 
         fun flushFallback(callback: (ExtractorLink) -> Unit): Boolean {
-            val link = fallbackLink ?: return false
-            if (bucketed > 0) return false
-            callback(link)
+            if (extraLinks.isEmpty()) return false
+            extraLinks.sortedBy { it.first }.forEach { callback(it.second) }
             return true
         }
     }
@@ -797,19 +794,21 @@ class EgyBest2Provider : MainAPI() {
                         stats.variants++
                         emitted++
                     }
-                    if (emitted > 0) return emitted
-                    if (byBucket.isEmpty()) {
-                        val lowest = distinct.minByOrNull { it.first }!!
-                        if (seenStreams.add(lowest.second)) {
+                    // Keep higher qualities too (2026-12-26 rule):
+                    // buffer every >760 variant, flushed after 360/480/720.
+                    for ((height, variantUrl) in distinct.filter { it.first > 760 }
+                        .sortedBy { it.first }) {
+                        if (seenStreams.add(variantUrl)) {
                             gate.offerFallback(
-                                lowest.first,
+                                height,
                                 buildLink(
-                                    "$label ${lowest.first}p$suffix (fallback)",
-                                    lowest.second, lowest.first
+                                    "$label ${height}p$suffix (fallback)",
+                                    variantUrl, height
                                 )
                             )
                         }
                     }
+                    if (emitted > 0) return emitted
                     return 0
                 }
             }
