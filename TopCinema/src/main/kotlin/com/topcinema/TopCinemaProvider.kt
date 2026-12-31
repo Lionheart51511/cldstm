@@ -13,7 +13,7 @@ import java.net.URLEncoder
  * TopCinema (توب سينما), substitute for HalaCima (halacima.media
  * returns Cloudflare 530, halacima.watch does not answer, the other
  * halacima.* domains are parked/for sale). Verified live 2026-12-15:
- * topcinema.cam/.ink 301 -> https://topcineema.info/ (WordPress,
+ * topcinema.cam/.ink 301 -> https://topcineema.cc/ (WordPress,
  * theme movies2023).
  * - Cards: div.Small--Box > a[href][title], poster img[data-src]
  *   (src is a cover.jpg placeholder), h3.title. Home slider cards
@@ -51,7 +51,7 @@ import java.net.URLEncoder
  *   the watch servers by file code.
  */
 class TopCinemaProvider : MainAPI() {
-    override var mainUrl = "https://topcineema.info"
+    override var mainUrl = "https://topcineema.cc"
     override var name = "topcinema_abdo"
     override var lang = "ar"
     override val hasMainPage = true
@@ -365,10 +365,11 @@ class TopCinemaProvider : MainAPI() {
                 subtitleCallback, collect, seen
             )
         }
-        if (collected.none { isBucketed(it) }) {
+        // Quality rule 2026-12-26: delete no quality; probe the
+        // >720/unknown downloads too, ordered after 360/480/720.
+        run {
             for ((label, href, quality) in sortedDownloads
-                .filter { it.third !in 1..720 }
-                .take(8 - downloadProbes)) {
+                .filter { it.third !in 1..720 }) {
                 downloadProbes++
                 resolveCandidate(
                     label, href, downloadUrl, quality,
@@ -510,7 +511,7 @@ class TopCinemaProvider : MainAPI() {
         if (emitted == 0) {
             val nested = IFRAME_REGEX.findAll(html)
                 .map { it.groupValues[1] }
-                .filter { it.startsWith("http") && !it.contains("topcineema.info") }
+                .filter { it.startsWith("http") && !it.contains("topcineema.cc") }
                 .distinct().toList()
             for (n in nested) {
                 emitted += scrapeEmbed(
@@ -581,23 +582,22 @@ class TopCinemaProvider : MainAPI() {
      * height, unknown last) so filtering alone never yields zero.
      */
     private fun selectLinks(collected: List<ExtractorLink>): List<ExtractorLink> {
-        val bucketed = collected.filter { isBucketed(it) }
-        if (bucketed.isNotEmpty()) {
-            val seenBuckets = mutableSetOf<String>()
-            return bucketed
-                .filter { seenBuckets.add("${baseName(it)}|${it.quality}") }
-                .sortedBy { it.quality }
-        }
+        // Quality rule 2026-12-26: delete no quality. 360, then 480,
+        // then 720 first; higher qualities after them ascending;
+        // Auto/unknown last. One per quality per server.
+        val seenBuckets = mutableSetOf<String>()
         return collected
-            .sortedBy {
-                val q = effectiveQuality(it)
-                when {
-                    it.name.contains("Auto (fallback)") -> 761
-                    q > 0 -> q
-                    else -> Int.MAX_VALUE
-                }
-            }
-            .take(1)
+            .filter { seenBuckets.add("${baseName(it)}|${effectiveQuality(it)}|${it.name.contains("Auto")}") }
+            .sortedWith(
+                compareBy<ExtractorLink> {
+                    val q = effectiveQuality(it)
+                    when {
+                        isBucketed(it) -> q
+                        q > 720 -> q
+                        else -> 10000
+                    }
+                }.thenBy { it.name }
+            )
     }
 
     private fun shortHost(url: String): String =
@@ -679,23 +679,25 @@ class TopCinemaProvider : MainAPI() {
                         }.thenBy { it.first }
                     ).first()
                 }
-            if (byBucket.isNotEmpty()) {
-                var emitted = 0
-                for (bucket in byBucket.keys.sorted()) {
-                    val variantUrl = byBucket.getValue(bucket).second
-                    if (!seen.add(variantUrl)) continue
-                    emit("$label ${bucket}p", variantUrl, ExtractorLinkType.M3U8, bucket)
-                    emitted++
-                }
-                return emitted
+            var emitted = 0
+            for (bucket in byBucket.keys.sorted()) {
+                val variantUrl = byBucket.getValue(bucket).second
+                if (!seen.add(variantUrl)) continue
+                emit("$label ${bucket}p", variantUrl, ExtractorLinkType.M3U8, bucket)
+                emitted++
             }
-            val (height, variantUrl) = variants.minByOrNull { it.first } ?: return 0
-            if (!seen.add(variantUrl)) return 0
-            emit(
-                "$label ${height}p (fallback)", variantUrl,
-                ExtractorLinkType.M3U8, height
-            )
-            return 1
+            // Keep higher qualities too, ordered after 360/480/720
+            // by selectLinks.
+            for ((height, variantUrl) in variants.filter { it.first > 760 }
+                .distinctBy { it.first }.sortedBy { it.first }) {
+                if (!seen.add(variantUrl)) continue
+                emit(
+                    "$label ${height}p (fallback)", variantUrl,
+                    ExtractorLinkType.M3U8, height
+                )
+                emitted++
+            }
+            return emitted
         }
 
         val bucket = bucketOf(qualityHint)
