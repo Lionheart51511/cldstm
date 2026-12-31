@@ -26,7 +26,7 @@ import org.jsoup.nodes.Element
 import java.net.URLEncoder
 
 /**
- * MovizTime / وقت الأفلام (moviztime.work; moviztime.shop now returns
+ * MovizTime / وقت الأفلام (moviztime.cloud; moviztime.shop now returns
  * Cloudflare 403 to automated checks, verified 2026-12-18) — inspected live Dec 2026, raw
  * HTML accessible. WordPress "pinthis" theme.
  *
@@ -49,7 +49,7 @@ import java.net.URLEncoder
  *   when no 360/480/720 exists anywhere for the title).
  */
 class MovizTimeProvider : MainAPI() {
-    override var mainUrl = "https://moviztime.work"
+    override var mainUrl = "https://moviztime.cloud"
     override var name = "moviztime_abdo"
     override var lang = "ar"
     override val hasMainPage = true
@@ -359,23 +359,22 @@ class MovizTimeProvider : MainAPI() {
     private class QualityGate {
         var bucketed = 0
         val emittedBuckets = mutableSetOf<String>()
-        private var fallbackRank = Int.MAX_VALUE
-        private var fallbackLink: ExtractorLink? = null
-        val hasFallback: Boolean get() = fallbackLink != null
+        private val extraLinks = mutableListOf<Pair<Int, ExtractorLink>>()
+        val hasFallback: Boolean get() = extraLinks.isNotEmpty()
 
-        /** rank: actual height if known; unknown/Auto ranks as 761 so a
-         *  possibly-light unknown stream beats a known >760 one. */
+        /** Quality rule 2026-12-26: delete no quality. 360/480/720 are
+         *  emitted first; higher and unknown/Auto links are buffered here
+         *  and flushed after them, higher ascending, unknown last. */
         fun offerFallback(rank: Int, link: ExtractorLink) {
-            if (fallbackLink == null || rank < fallbackRank) {
-                fallbackRank = rank
-                fallbackLink = link
-            }
+            val effectiveRank = if (rank == 761) 10000 else rank
+            if (extraLinks.any { it.second.url == link.url }) return
+            if (extraLinks.any { it.second.name == link.name }) return
+            extraLinks += effectiveRank to link
         }
 
         fun flushFallback(callback: (ExtractorLink) -> Unit): Boolean {
-            val link = fallbackLink ?: return false
-            if (bucketed > 0) return false
-            callback(link)
+            if (extraLinks.isEmpty()) return false
+            extraLinks.sortedBy { it.first }.forEach { callback(it.second) }
             return true
         }
     }
@@ -484,23 +483,21 @@ class MovizTimeProvider : MainAPI() {
                         gate.bucketed++
                         emitted++
                     }
-                    if (emitted > 0) return emitted
-                    if (byBucket.isEmpty()) {
-                        // Every variant is >760: keep only the lowest as
-                        // a clearly labeled fallback.
-                        val lowest = distinct.minByOrNull { it.first }!!
-                        if (seen.add(lowest.second)) {
+                    // Keep higher qualities too (2026-12-26 rule):
+                    // buffer every >760 variant, flushed after 360/480/720.
+                    for ((height, variantUrl) in distinct.filter { it.first > 760 }
+                        .sortedBy { it.first }) {
+                        if (seen.add(variantUrl)) {
                             gate.offerFallback(
-                                lowest.first,
+                                height,
                                 buildLink(
-                                    "$label ${lowest.first}p (fallback)",
-                                    lowest.second, lowest.first
+                                    "$label ${height}p (fallback)",
+                                    variantUrl, height
                                 )
                             )
                         }
                     }
-                    // Bucketed variants existed but were already emitted
-                    // for this server: not a zero-link situation.
+                    if (emitted > 0) return emitted
                     return 0
                 }
             }
